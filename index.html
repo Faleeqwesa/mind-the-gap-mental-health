@@ -390,7 +390,7 @@ footer {
 
     
 <p class="intro">
-  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate OpenAI API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and an summary to help users compare categories and understand changes over time.
+  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and an summary to help users compare categories and understand changes over time.
 </p>
 
 
@@ -428,7 +428,7 @@ footer {
   <div class="step">
     <b>4 · LLM Summary</b>
     <span>
-      A separate OpenAI API request uses the analyzed results
+      A separate API request uses the analyzed results
       to generate a explanation of the selected mental health indicators.
     </span>
   </div>
@@ -461,7 +461,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The AI Agent follows a Python workflow using three tools to retrieve CDC data, check data quality and coverage, and analyze results. A separate LLM through an OpenAI request uses the results to generate a summary.</p>      </div>
+        <p>The AI Agent follows a Python workflow using three tools to retrieve CDC data, check data quality and coverage, and analyze results. A separate LLM through an API request uses the results to generate a summary.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
