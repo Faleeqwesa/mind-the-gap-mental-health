@@ -194,9 +194,18 @@ if st.button("Generate graph and Summary", type="primary"):
                     st.info("A linear trend needs observed values from more than one year.")
 
         except Exception as e:
-            st.error("This comparison is not possible with the selected data. Please edit the filters and try again.")
+            st.error("The comparison request failed. The details below identify what needs fixing.")
+            if isinstance(e, requests.HTTPError) and e.response is not None:
+                try:
+                    error_body = e.response.json()
+                    detail = error_body.get("detail", error_body)
+                except ValueError:
+                    detail = e.response.text or "The API returned an unreadable error response."
+                st.warning(f"API response ({e.response.status_code}): {detail}")
+            else:
+                st.warning(f"{type(e).__name__}: {str(e)[:500] or 'No additional error details were provided.'}")
             with st.expander("Technical details"):
-                st.caption(type(e).__name__)
+                st.caption(f"{type(e).__name__}: {str(e)[:1000]}")
 
 with st.expander("Limitations and methods"):
     st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
