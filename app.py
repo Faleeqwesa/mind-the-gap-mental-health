@@ -477,7 +477,25 @@ if "mindgap_result" in st.session_state:
                 trend_fig.update_yaxes(title_text="Days" if result_unit == "Number" else "Percent (%)", automargin=True)
                 trend_fig.update_xaxes(title_text="Year", dtick=1)
                 st.plotly_chart(trend_fig, use_container_width=True, key="trends_line_chart")
-        st.caption("The regression results are available in Overview; the line view shows observed values, not forecasts.")
+        if not d.empty:
+            st.markdown("#### Linear regression")
+            trend_slopes = {
+                str(name): LinearRegression().fit(group[["Year"]], group["Value"]).coef_[0]
+                for name, group in d.groupby("Compare")
+                if group["Year"].nunique() > 1
+            }
+            if trend_slopes:
+                slope_unit = "days per year" if result_unit == "Number" else "percentage points per year"
+                slope_columns = st.columns(min(3, len(trend_slopes)))
+                for index, (name, slope) in enumerate(trend_slopes.items()):
+                    with slope_columns[index % len(slope_columns)]:
+                        st.metric(
+                            name, f"{slope:+.2f} {slope_unit}",
+                            "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat",
+                        )
+            else:
+                st.info("A fitted trend needs observations from more than one year.")
+        st.caption("Regression describes historical change; it does not predict future outcomes.")
 
     with populations_tab:
         st.markdown("### Focus on demographic groups")
