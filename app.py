@@ -94,45 +94,45 @@ def estimate_options(question, unit):
     rows = data[(data["Question"] == question) & (data["DataValueUnit"] == unit)]
     return sorted(rows["DataValueType"].dropna().unique())
 st.markdown("""<style>
-:root{--primary-color:#9b7ae6;--background-color:#0e1018;--secondary-background-color:#191827;--text-color:#f4efff}
-.stApp,[data-testid="stAppViewContainer"]{background:radial-gradient(ellipse at 8% 0%,rgba(150,111,220,.25),transparent 35%),radial-gradient(ellipse at 92% 12%,rgba(246,117,112,.16),transparent 32%),radial-gradient(ellipse at 75% 88%,rgba(241,198,91,.09),transparent 30%),#0e1018;color:#f4efff}
-[data-testid="stHeader"]{background:rgba(14,16,24,.78);backdrop-filter:blur(10px)}
+:root{--primary-color:#4b83af;--background-color:#0a1119;--secondary-background-color:#142231;--text-color:#e1ebf3}
+.stApp,[data-testid="stAppViewContainer"]{background:radial-gradient(ellipse at 8% 0%,rgba(65,126,171,.26),transparent 36%),radial-gradient(ellipse at 92% 12%,rgba(77,143,190,.16),transparent 34%),#0a1119;color:#e1ebf3}
+[data-testid="stHeader"]{background:rgba(10,17,25,.96);backdrop-filter:blur(10px)}
 .block-container{max-width:1180px;padding-top:1.5rem;padding-bottom:3rem}
-h1,h2,h3{color:#e6d8ff;letter-spacing:-.025em}
+h1,h2,h3{color:#c9e2f4;letter-spacing:-.025em}
 h1{font-size:clamp(2.4rem,5vw,3.5rem)!important}
 h2{font-size:1.75rem!important}
-p,label,[data-testid="stWidgetLabel"] p{color:#e3ddec;line-height:1.6}
-[data-testid="stCaptionContainer"] p{color:#bcb3ca}
-.mtg-hero{position:relative;overflow:hidden;margin:0 0 2rem;padding:clamp(24px,5vw,48px);border:1px solid rgba(198,177,238,.28);border-radius:24px;background:linear-gradient(125deg,rgba(93,65,137,.46),rgba(35,28,48,.84) 58%,rgba(95,53,63,.4));box-shadow:0 24px 80px rgba(0,0,0,.24)}
-.mtg-hero:after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(244,201,105,.32),transparent 70%);pointer-events:none}
-.mtg-eyebrow{display:inline-block;padding:6px 11px;border:1px solid rgba(218,196,255,.4);border-radius:999px;background:rgba(20,17,30,.35);color:#e9dfff;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+p,label,[data-testid="stWidgetLabel"] p{color:#d6e3ee;line-height:1.6}
+[data-testid="stCaptionContainer"] p{color:#9eb4c6}
+.mtg-hero{position:relative;overflow:hidden;margin:0 0 2rem;padding:clamp(24px,5vw,48px);border:1px solid rgba(130,174,207,.36);border-radius:24px;background:linear-gradient(125deg,rgba(36,80,115,.68),rgba(18,33,48,.94) 58%,rgba(35,69,94,.64));box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.mtg-hero:after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(103,166,207,.30),transparent 70%);pointer-events:none}
+.mtg-eyebrow{display:inline-block;padding:6px 11px;border:1px solid rgba(161,197,222,.42);border-radius:999px;background:rgba(12,27,40,.5);color:#dceefa;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .mtg-hero h1{margin:.5rem 0 .8rem;color:#fff}
-.mtg-lead{max-width:820px;font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.35;color:#f5edff}
-.mtg-note{margin-top:18px;padding:12px 15px;border-left:3px solid #f4c65b;border-radius:4px;background:rgba(244,198,91,.08);color:#f2e4bf;font-size:.92rem}
-div[data-baseweb="select"]>div,div[data-baseweb="input"]>div{background:#191827!important;border-color:#54476a!important;color:#f4efff!important;border-radius:10px}
-div[data-baseweb="select"]>div:hover,div[data-baseweb="input"]>div:hover{border-color:#ad91ec!important}
-[data-baseweb="tag"],[data-baseweb="tag"]>span{background:#493764!important;color:#f6efff!important;border-radius:7px}
-[data-baseweb="tag"] svg{fill:#f4c65b!important}
-[data-baseweb="slider"] [role="slider"]{background:#c4a9ff!important;border:2px solid #fff!important;box-shadow:0 0 0 3px #624b83!important}
-[data-baseweb="slider"] [data-testid="stTickBar"]{background:#624b83!important}
-button[kind="primary"],button[data-testid="baseButton-primary"]{background:linear-gradient(115deg,#7756b8,#a075d8 65%,#c7748d)!important;border:1px solid #c7a8ed!important;color:#fff!important;border-radius:11px;padding:.62rem 1.15rem;font-weight:700;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
-button[kind="primary"]:hover,button[data-testid="baseButton-primary"]:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 8px 24px rgba(173,125,224,.24)}
-div[data-testid="stVerticalBlockBorderWrapper"]{border-color:#483953!important;border-radius:15px!important;background:linear-gradient(135deg,rgba(35,31,48,.9),rgba(22,23,34,.92))}
-[data-testid="stMetric"]{background:linear-gradient(140deg,#211d30,#191827);border:1px solid #514065;border-radius:12px;padding:14px}
-[data-testid="stMetricLabel"] p{color:#d3c5e8!important}[data-testid="stMetricValue"]{color:#f1dcff!important}
-[data-testid="stDataFrame"]{border:1px solid #514065;border-radius:10px}
-[data-testid="stExpander"]{border:1px solid #514065!important;border-radius:10px!important;background:#191827}
-div[data-testid="stAlert"]{background:#241f31!important;border:1px solid #594975!important;color:#eee6f7!important;border-radius:10px}
-div[data-testid="stAlert"] p{color:#eee6f7!important}
-[data-testid="stPlotlyChart"]{padding:8px;border:1px solid rgba(173,145,236,.18);border-radius:14px;background:rgba(24,22,34,.62)}
+.mtg-lead{max-width:820px;font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.35;color:#e4eff7}
+.mtg-note{margin-top:18px;padding:12px 15px;border-left:3px solid #72a9d0;border-radius:4px;background:rgba(63,119,158,.16);color:#d7e8f4;font-size:.92rem}
+div[data-baseweb="select"]>div,div[data-baseweb="input"]>div{background:#111e2b!important;border-color:#35536c!important;color:#e4eef6!important;border-radius:10px}
+div[data-baseweb="select"]>div:hover,div[data-baseweb="input"]>div:hover{border-color:#78acd4!important}
+[data-baseweb="tag"],[data-baseweb="tag"]>span{background:#254b6b!important;color:#e5f1fa!important;border-radius:7px}
+[data-baseweb="tag"] svg{fill:#cfe4f5!important}
+[data-baseweb="slider"] [role="slider"]{background:#78acd4!important;border:2px solid #d2e6f4!important;box-shadow:0 0 0 3px #254b6b!important}
+[data-baseweb="slider"] [data-testid="stTickBar"]{background:#345c7b!important}
+button[kind="primary"],button[data-testid="baseButton-primary"]{background:linear-gradient(120deg,#285f8a,#377ca9)!important;border:1px solid #6091b6!important;color:#fff!important;border-radius:11px;padding:.62rem 1.15rem;font-weight:700;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+button[kind="primary"]:hover,button[data-testid="baseButton-primary"]:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 8px 24px rgba(86,149,194,.28)}
+div[data-testid="stVerticalBlockBorderWrapper"]{border-color:#29465d!important;border-radius:15px!important;background:linear-gradient(135deg,rgba(30,58,79,.78),rgba(15,27,39,.9))}
+[data-testid="stMetric"]{background:linear-gradient(140deg,#142536,#101b27);border:1px solid #29465d;border-radius:12px;padding:14px}
+[data-testid="stMetricLabel"] p{color:#b8cde0!important}[data-testid="stMetricValue"]{color:#d8ebfa!important}
+[data-testid="stDataFrame"]{border:1px solid #29465d;border-radius:10px}
+[data-testid="stExpander"]{border:1px solid #29465d!important;border-radius:10px!important;background:#101b27}
+div[data-testid="stAlert"]{background:#132a3d!important;border:1px solid #355a77!important;color:#e2eef6!important;border-radius:10px}
+div[data-testid="stAlert"] p{color:#e2eef6!important}
+[data-testid="stPlotlyChart"]{padding:8px;border:1px solid rgba(102,156,195,.24);border-radius:14px;background:rgba(17,30,43,.72)}
 div[data-testid="stMarkdownContainer"] ul{padding-left:1.35rem}
 div[data-testid="stMarkdownContainer"] li{padding:.16rem 0;line-height:1.6}
-div[data-testid="stMarkdownContainer"] li::marker{color:#ff8278}
+div[data-testid="stMarkdownContainer"] li::marker{color:#78acd4}
 div[data-testid="stHorizontalBlock"]{gap:1rem}
-button[kind="secondary"],button[data-testid="baseButton-secondary"]{border:1px solid #574968!important;border-radius:9px!important;color:#eee8f7!important;background:#211d2b!important}
-input,textarea{caret-color:#f4c65b!important}
+button[kind="secondary"],button[data-testid="baseButton-secondary"]{border:1px solid #35536c!important;border-radius:9px!important;color:#e4eef6!important;background:#111e2b!important}
+input,textarea{caret-color:#8cc3e5!important}
 @media(max-width:700px){[data-testid="stHorizontalBlock"]{gap:.5rem}.block-container{padding-left:1rem;padding-right:1rem}}
-:focus-visible{outline:3px solid #f4c65b!important;outline-offset:3px}
+:focus-visible{outline:3px solid #8ac2e8!important;outline-offset:3px}
 @media(max-width:700px){.block-container{padding-top:1rem}.mtg-hero{border-radius:17px}.mtg-hero h1{font-size:2.35rem!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>""",unsafe_allow_html=True)
@@ -206,21 +206,21 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                 color = None if compare == "Year" else "Compare"
                 fig = px.bar(
                     d, x=x, y="Value", color=color,
-                    color_discrete_sequence=["#b79af7", "#ff8278", "#f2c75c", "#74d0bd", "#d58dbb", "#8db4e8"],
+                    color_discrete_sequence=["#5b9ac5", "#8ec5e8", "#3f7c9f", "#b6d8ee", "#6f9fbd", "#7894bc"],
                     barmode="group", text_auto=".1f", hover_data=["Records"],
                     title=f"{q} — compared by {compare}"
                 )
                 fig.update_layout(
-                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(15,16,25,.72)",
-                    font=dict(color="#eee8f7",family="Inter, system-ui, sans-serif"),
-                    xaxis_gridcolor="#383246", yaxis_gridcolor="#383246",
-                    title_font_size=19, title_font_color="#f1e8ff",
+                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(11,23,35,.72)",
+                    font=dict(color="#d9e6f1",family="Inter, system-ui, sans-serif"),
+                    xaxis_gridcolor="#24384a", yaxis_gridcolor="#24384a",
+                    title_font_size=19, title_font_color="#d9eafa",
                     legend_title_text="Comparison group", legend=dict(bgcolor="rgba(0,0,0,0)"),
                     margin=dict(l=20,r=20,t=64,b=28)
                 )
                 fig.update_traces(
                     textposition="outside", cliponaxis=False, marker_line_width=1,
-                    marker_line_color="rgba(246,240,255,.45)",
+                    marker_line_color="rgba(225,240,250,.55)",
                 )
                 fig.update_yaxes(title_text="Days" if u == "Number" else "Percent (%)", rangemode="tozero", automargin=True)
                 fig.update_xaxes(title_text="Year" if compare != "Year" else "Selected year", automargin=True)
