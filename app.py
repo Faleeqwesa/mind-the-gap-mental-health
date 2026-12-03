@@ -74,7 +74,7 @@ def render_summary(explanation):
         if not items:
             continue
         st.markdown(f"**{heading}**")
-        st.markdown("\\n".join(f"- {item}" for item in items))
+        st.markdown("\n".join(f"- {item}" for item in items))
 
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
@@ -82,7 +82,8 @@ st.markdown("""
 <div class="mtg-hero">
   <span class="mtg-eyebrow">CDC mental-health indicators · 2019–2023</span>
   <h1>Mind the Gap</h1>
-  <p class="mtg-lead">Discover patterns. Understand disparities. Inform public health action.</p>\n  <p>Explore how population-level mental-health indicators vary by year, place, and population.</p>
+  <p class="mtg-lead">Discover patterns. Understand disparities. Inform public health action.</p>
+  <p>Explore how population-level mental-health indicators vary by year, place, and population.</p>
   <p>Explore the CDC U.S. Chronic Disease Indicators by place, year, and population. Compare selected measures, spot patterns and data gaps, and identify findings worth further investigation.</p>
   <div class="mtg-note">A public-health data exploration tool. These population estimates support inquiry; they are not individual assessments or proof of cause.</div>
 </div>
@@ -388,4 +389,23 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                     f"Compare the selected {', '.join(dcats)} group(s) with another available population or location to check whether the observed pattern is specific to this selection. Use local context before proposing further research or support."
                 )
             st.caption("These recommendations support further inquiry using population-level estimates; they do not identify individual needs, establish causes, or determine interventions.")
+            st.markdown("\n".join(f"- {step}" for step in next_steps))
+
+        except Exception as e:
+            st.error("The comparison request failed. The details below identify what needs fixing.")
+            if isinstance(e, requests.HTTPError) and e.response is not None:
+                try:
+                    error_body = e.response.json()
+                    detail = error_body.get("detail", error_body)
+                except ValueError:
+                    detail = e.response.text or "The API returned an unreadable error response."
+                st.warning(f"API response ({e.response.status_code}): {detail}")
+            else:
+                st.warning(f"{type(e).__name__}: {str(e)[:500] or 'No additional error details were provided.'}")
+            with st.expander("Technical details"):
+                st.caption(f"{type(e).__name__}: {str(e)[:1000]}")
+
+with st.expander("Limitations and methods"):
+    st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
+
 
