@@ -563,6 +563,9 @@ if "mindgap_result" in st.session_state:
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
     render_public_health_insights(insights)
+    recommendations = build_recommended_next_steps(
+        d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
+    )
 
     st.markdown("### 3. Data coverage")
     observed_by_location = quality.get("years_by_location", {}) or {}
@@ -606,10 +609,55 @@ if "mindgap_result" in st.session_state:
             + ". This is an inventory of observed groups; it does not imply that every group should have a record in every location or year."
         )
 
-    st.markdown("### Recommended Next Steps")
-    recommendations = build_recommended_next_steps(
-        d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
-    )
+    if run_summary_check:
+        benchmark_result = score_benchmark_summary(
+            payload, answer, answer.get("explanation", ""), recommendations
+        )
+        st.markdown("Benchmarking check")
+        st.metric("Overall benchmark score", f"{benchmark_result['overall_score']}/100")
+        if benchmark_result["critical_errors"]:
+            st.error(
+                "Critical errors detected. The overall score is capped at 49 until these are resolved."
+                if benchmark_result["critical_error_cap_applied"]
+                else "Critical errors detected. Review them separately from the category score."
+            )
+            for error in benchmark_result["critical_errors"]:
+                st.markdown(f"- **{error['type']}:** {error['detail']}")
+        else:
+            st.success("No critical errors were detected by the deterministic checks.")
+
+        category_columns = st.columns(5)
+        for column, (category, score) in zip(category_columns, benchmark_result["category_scores"].items()):
+            column.metric(category, f"{score['score']:g}/{score['max']}")
+
+        st.caption(benchmark_result["scoring_note"])
+        st.markdown(f"**Recommended Next Steps usefulness:** {benchmark_result['recommendation_usefulness']}")
+
+        good = benchmark_result["what_went_well"]
+        missed = benchmark_result["what_was_missed"]
+        if good:
+            st.markdown("**What met the criteria**")
+            for item in good:
+                st.markdown(f"- {item}")
+        if missed:
+            st.markdown("**What was missed or incomplete**")
+            for item in missed:
+                st.markdown(f"- {item}")
+        with st.expander("Review all 20 factual checks"):
+            review = pd.DataFrame(benchmark_result["data_checks"])[
+                ["id", "question", "pass", "expected_answer", "scoring_rule", "why"]
+            ].copy()
+            review["expected_answer"] = review["expected_answer"].map(
+                lambda value: json.dumps(value, ensure_ascii=False)
+            )
+            st.dataframe(review, use_container_width=True, hide_index=True)
+        with st.expander("Review writing and recommendation criteria"):
+            quality_review = pd.DataFrame(benchmark_result["quality_checks"])[
+                ["category", "criterion", "status", "why"]
+            ].copy()
+            st.dataframe(quality_review, use_container_width=True, hide_index=True)
+
+    st.markdown("### 4. Recommended Next Steps")
     if recommendations:
         for title, sentence in recommendations:
             st.markdown(f"- **{title}:** {sentence}")
@@ -618,17 +666,7 @@ if "mindgap_result" in st.session_state:
     else:
         st.caption("These results do not identify a specific trend, difference, or coverage gap for follow-up.")
 
-    if run_summary_check:
-        checks = score_benchmark_summary(payload, answer, answer.get("explanation", ""))
-        passed = sum(item["pass"] for item in checks)
-        st.markdown("Benchmarking check")
-        st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
-        with st.expander("Review all 20 questions"):
-            review = pd.DataFrame(checks)[["id", "question", "pass", "expected_answer", "scoring_rule", "why"]].copy()
-            review["expected_answer"] = review["expected_answer"].map(lambda value: json.dumps(value, ensure_ascii=False))
-            st.dataframe(review, use_container_width=True, hide_index=True)
-
-    st.markdown("### 4. Linear trend analysis")
+    st.markdown("### 5. Linear trend analysis")
     st.caption("A scikit-learn linear regression is fitted separately for each comparison group: year is the input and annual mean value is the outcome. Positive and negative slopes describe upward and downward historical change; this is not a future prediction.")
     if d.empty:
         st.info("A linear trend is unavailable because no numeric annual values were returned.")
