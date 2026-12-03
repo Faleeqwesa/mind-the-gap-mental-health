@@ -220,6 +220,41 @@ def _quality_row(category, criterion, applicable, passed, explanation):
 
 def score_benchmark_summary(filters, result, summary, recommendations=None):
     """Score the current AI explanation and displayed recommendations with deterministic checks."""
+    # API responses are JSON, but optional fields can still be null or have unexpected shapes.
+    filters = filters if isinstance(filters, dict) else {}
+    filters = dict(filters)
+    for key in ("locations", "demographic_categories", "demographic_groups"):
+        value = filters.get(key)
+        filters[key] = [str(item) for item in value if item is not None] if isinstance(value, (list, tuple, set)) else ([value] if isinstance(value, str) else [])
+    for key in ("question", "data_unit", "estimate_type"):
+        filters[key] = str(filters.get(key, ""))
+    for key in ("start_year", "end_year"):
+        try:
+            filters[key] = int(filters.get(key, 0))
+        except (TypeError, ValueError):
+            filters[key] = 0
+    result = result if isinstance(result, dict) else {}
+    for key in ("retrieval", "quality", "analysis", "coverage"):
+        if not isinstance(result.get(key), dict):
+            result[key] = {}
+    response_rows = result["analysis"].get("summary_by_location_and_year")
+    result["analysis"]["summary_by_location_and_year"] = [row for row in response_rows if isinstance(row, dict)] if isinstance(response_rows, list) else []
+    for key in ("years_by_location", "missing_years_by_location"):
+        year_map = result["quality"].get(key)
+        if not isinstance(year_map, dict):
+            result["quality"][key] = {}
+        else:
+            result["quality"][key] = {
+                str(name): list(years) if isinstance(years, (list, tuple, set)) else []
+                for name, years in year_map.items()
+            }
+    shared_years = result["quality"].get("years_shared_by_all_selected_locations")
+    result["quality"]["years_shared_by_all_selected_locations"] = list(shared_years) if isinstance(shared_years, (list, tuple, set)) else []
+    for key in ("selected_locations_without_matching_records", "selected_demographic_groups_without_matching_records"):
+        if not isinstance(result["coverage"].get(key), list):
+            result["coverage"][key] = []
+    if not isinstance(recommendations, (list, tuple)):
+        recommendations = []
     text = re.sub(r"\s+", " ", str(summary or "")).casefold()
     rec_items = []
     for item in recommendations or []:
