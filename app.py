@@ -180,106 +180,146 @@ def build_recommended_next_steps(
     data, unit, missing_by_location, missing_locations, missing_groups,
     records_missing_values,
 ):
-    """Suggest evidence-gathering actions tied to the selected estimates and known gaps."""
+    """Recommend further inquiry only for observed changes, differences, or coverage gaps."""
     series = numeric_series(data)
     recommendations = []
     value_unit = "days" if unit == "Number" else "percentage points"
+    names = list(series)
+    common_years = sorted(set.intersection(*(set(values) for values in series.values()))) if len(series) > 1 else []
 
-    if len(series) >= 2:
-        common = set.intersection(*(set(values) for values in series.values())) if series else set()
-        if len(common) >= 2:
-            years = sorted(common)
-            start_year, end_year = years[0], years[-1]
-            endpoint_changes = {
-                name: values[end_year] - values[start_year]
-                for name, values in series.items()
-            }
-            if any(abs(change) >= 0.05 for change in endpoint_changes.values()):
-                recommendations.append((
-                    "Verify comparable measurements",
-                    f"Check CDC metadata for the {start_year} and {end_year} estimates, confirming the same question, estimate type, population definition, and reporting method before interpreting the observed changes.",
-                ))
-            if len(series) == 2:
-                names = list(series)
-                start_gap = abs(series[names[0]][start_year] - series[names[1]][start_year])
-                end_gap = abs(series[names[0]][end_year] - series[names[1]][end_year])
-                if abs(end_gap - start_gap) >= 0.1:
-                    pattern = "narrowing" if end_gap < start_gap else "widening"
+    if len(series) > 1 and common_years:
+        first_year, last_year = common_years[0], common_years[-1]
+        changes = {
+            name: series[name][last_year] - series[name][first_year]
+            for name in names
+        }
+        largest_change_name = max(changes, key=lambda name: abs(changes[name]))
+        largest_change = changes[largest_change_name]
+        if abs(largest_change) >= 0.05:
+            direction = "increase" if largest_change > 0 else "decrease"
+            recommendations.append((
+                f"Investigate the {direction} in {largest_change_name}",
+                f"Explore what factors or related mental-health measures may align with the {abs(largest_change):.1f} {value_unit} {direction} from {first_year} to {last_year}; these estimates show a change but cannot identify its drivers.",
+            ))
+
+        if len(common_years) >= 2:
+            start_values = {name: series[name][first_year] for name in names}
+            end_values = {name: series[name][last_year] for name in names}
+            start_gap = max(start_values.values()) - min(start_values.values())
+            end_gap = max(end_values.values()) - min(end_values.values())
+            gap_change = end_gap - start_gap
+            if abs(gap_change) >= 0.1 and len(recommendations) < 3:
+                pattern = "widened" if gap_change > 0 else "narrowed"
+                if len(names) == 2:
+                    title = f"Investigate the {pattern} difference"
+                    explanation = (
+                        f"Explore why the difference between {names[0]} and {names[1]} {pattern} "
+                        f"from {start_gap:.1f} to {end_gap:.1f} {value_unit} between {first_year} and {last_year}; "
+                        "compare related indicators or population groups to see whether the pattern extends beyond this measure."
+                    )
+                else:
+                    title = f"Investigate the {pattern} spread across groups"
+                    explanation = (
+                        f"Explore which selected populations contributed to the {pattern} in the overall spread "
+                        f"from {start_gap:.1f} to {end_gap:.1f} {value_unit} between {first_year} and {last_year}; "
+                        "comparing related indicators may show whether the pattern is broader or specific to this measure."
+                    )
+                recommendations.append((title, explanation))
+            elif start_gap >= 0.1 and len(recommendations) < 3:
+                if len(names) == 2:
+                    high_name = max(start_values, key=start_values.get)
+                    low_name = min(start_values, key=start_values.get)
                     recommendations.append((
-                        "Check whether the gap pattern repeats",
-                        f"Apply the same comparison to another CDC mental-health indicator for {names[0]} and {names[1]} over {start_year}–{end_year}; record whether the {pattern} pattern appears in the same shared years.",
+                        "Investigate the persistent difference",
+                        f"Study why {high_name} and {low_name} remain separated by about {end_gap:.1f} {value_unit} at the period endpoints; additional population or service-access evidence could help identify questions for further research without assuming a cause.",
                     ))
-        elif len(common) == 1:
-            recommendations.append((
-                "Establish a comparable time period",
-                "Review CDC reporting notes for the selected series and identify additional years with estimates for both groups before assessing change between them.",
-            ))
-        else:
-            recommendations.append((
-                "Resolve the comparison coverage",
-                "Review the CDC source records and selected filters to determine why the series have no shared reporting year; document the gap before comparing them.",
-            ))
-    elif series:
-        changes = []
-        for name, annual_values in series.items():
-            years = sorted(annual_values)
-            if len(years) > 1:
-                delta = annual_values[years[-1]] - annual_values[years[0]]
-                if abs(delta) >= 0.05:
-                    changes.append((abs(delta), name, years[0], years[-1], delta))
-        if changes:
-            _, name, start_year, end_year, delta = max(changes)
-            direction = "increase" if delta > 0 else "decrease"
-            recommendations.append((
-                "Confirm the observed change",
-                f"Review the source records and CDC measure notes for {name} to verify that the {direction} from {start_year} to {end_year} uses the same estimate definition and reporting method.",
-            ))
+                else:
+                    recommendations.append((
+                        "Investigate persistent differences across groups",
+                        f"Explore why the overall spread across the selected groups remains about {end_gap:.1f} {value_unit}; additional population or related-indicator evidence could show which groups merit closer study.",
+                    ))
+        elif len(names) == 2 and len(common_years) == 1 and len(recommendations) < 3:
+            first_value, second_value = (series[name][first_year] for name in names)
+            gap = abs(first_value - second_value)
+            if gap >= 0.1:
+                high_name = names[0] if first_value > second_value else names[1]
+                low_name = names[1] if first_value > second_value else names[0]
+                recommendations.append((
+                    "Investigate the observed difference",
+                    f"Explore why {high_name} and {low_name} differ by {gap:.1f} {value_unit} in {first_year}; one shared year cannot show whether the difference is persistent or changing.",
+                ))
+
+    elif len(series) > 1 and not common_years:
+        recommendations.append((
+            "Investigate the reporting gap between groups",
+            "Seek suitable state, national, or local sources with estimates for overlapping years; without a shared year, the selected data cannot show whether the groups differ.",
+        ))
+
+    elif len(series) == 1:
+        name, annual_values = next(iter(series.items()))
+        years = sorted(annual_values)
+        if len(years) >= 2:
+            change = annual_values[years[-1]] - annual_values[years[0]]
+            if abs(change) >= 0.05:
+                direction = "increase" if change > 0 else "decrease"
+                recommendations.append((
+                    f"Investigate the {direction} in {name}",
+                    f"Explore what factors or related mental-health measures may align with the {abs(change):.1f} {value_unit} {direction} from {years[0]} to {years[-1]}; the observed estimates cannot identify its cause.",
+                ))
 
     year_gaps = [
         f"{location}: {', '.join(map(str, sorted(years_missing)))}"
         for location, years_missing in (missing_by_location or {}).items()
         if years_missing
     ]
-    if year_gaps and len(recommendations) < 3:
-        recommendations.append((
-            "Document the missing reporting years",
-            "Check CDC release notes or source records for " + "; ".join(year_gaps[:3])
-            + "; if estimates are unavailable, report the gap and limit comparisons to observed shared years.",
-        ))
-
-    if (missing_locations or missing_groups) and len(recommendations) < 3:
-        gaps = []
+    has_other_coverage_gaps = bool(missing_locations or missing_groups or (records_missing_values or 0) > 0)
+    if (year_gaps or has_other_coverage_gaps) and len(recommendations) < 3:
+        details = []
+        if year_gaps:
+            details.append("missing years (" + "; ".join(year_gaps[:3]) + ")")
         if missing_locations:
-            gaps.append("locations: " + ", ".join(missing_locations[:3]))
+            details.append("locations without matching records (" + ", ".join(missing_locations[:3]) + ")")
         if missing_groups:
-            gaps.append("groups: " + ", ".join(missing_groups[:3]))
-        recommendations.append((
-            "Validate unavailable selections",
-            "Confirm the selected location and population labels against the CDC filters and document which selected categories returned no matching records (" + "; ".join(gaps) + ").",
-        ))
+            details.append("groups without matching records (" + ", ".join(missing_groups[:3]) + ")")
+        if records_missing_values is not None and records_missing_values > 0:
+            details.append(f"{records_missing_values} records without numeric estimates")
 
-    if records_missing_values is not None and records_missing_values > 0 and len(recommendations) < 3:
-        recommendations.append((
-            "Check records without estimates",
-            f"Review the CDC records and missing-value codes for the {records_missing_values} matching rows without numeric values; do not interpret them as zero.",
-        ))
+        if year_gaps:
+            missing_years = sorted({
+                year
+                for years_missing in (missing_by_location or {}).values()
+                for year in years_missing
+            })
+            year_label = ", ".join(map(str, missing_years))
+            title = f"Research the missing {year_label} data"
+            explanation = (
+                f"Look for comparable state, national, or local mental-health data for {year_label}; "
+                "additional evidence could show whether the observed pattern continued during the gap."
+            )
+            other_gaps = [detail for detail in details if not detail.startswith("missing years")]
+            if other_gaps:
+                explanation += " The same selection also includes " + "; ".join(other_gaps) + "."
+        elif missing_locations or missing_groups:
+            title = "Gather evidence for underrepresented groups"
+            explanation = (
+                "Seek suitable local or community-level data for " + "; ".join(details) + "; "
+                "additional community-level evidence could help describe populations absent from this result."
+            )
+        else:
+            title = "Investigate unreported estimates"
+            explanation = (
+                "Seek comparable sources or additional collection for the selected records without numeric values; "
+                "this can help clarify what the result cannot show, and those values remain unknown rather than zero."
+            )
+        if records_missing_values is not None and records_missing_values > 0:
+            explanation += f" The {records_missing_values} records without numeric values remain unknown, not zero."
+        recommendations.append((title, explanation))
 
-    if not recommendations:
-        recommendations.append((
-            "Confirm the result before using it",
-            "Cross-check the selected estimate and its measure definition against the CDC source documentation, then retain the filters and reporting period with any interpretation.",
-        ))
     return recommendations[:3]
 
 
-def render_public_health_insights(insights, ai_explanation):
+def render_public_health_insights(insights):
     st.markdown(insights)
-    with st.expander("View the original AI-generated explanation"):
-        explanation = str(ai_explanation or "").strip()
-        if explanation:
-            st.markdown(explanation)
-        else:
-            st.info("The API did not return an AI-generated explanation.")
 
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
@@ -522,7 +562,7 @@ if "mindgap_result" in st.session_state:
     insights = build_public_health_insights(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
-    render_public_health_insights(insights, answer.get("explanation", ""))
+    render_public_health_insights(insights)
 
     st.markdown("### 3. Data coverage")
     observed_by_location = quality.get("years_by_location", {}) or {}
@@ -570,8 +610,13 @@ if "mindgap_result" in st.session_state:
     recommendations = build_recommended_next_steps(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
-    for title, sentence in recommendations:
-        st.markdown(f"- **{title}:** {sentence}")
+    if recommendations:
+        for title, sentence in recommendations:
+            st.markdown(f"- **{title}:** {sentence}")
+    elif d.empty:
+        st.caption("No specific data-driven follow-up can be identified because no numeric estimates were returned.")
+    else:
+        st.caption("These results do not identify a specific trend, difference, or coverage gap for follow-up.")
 
     if run_summary_check:
         checks = score_benchmark_summary(payload, answer, answer.get("explanation", ""))
@@ -579,7 +624,7 @@ if "mindgap_result" in st.session_state:
         st.markdown("Benchmarking check")
         st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
         with st.expander("Review all 20 questions"):
-            review = pd.DataFrame(checks)[["id", "question", "pass", "agent_answer", "expected_answer", "scoring_rule", "why"]].copy()
+            review = pd.DataFrame(checks)[["id", "question", "pass", "expected_answer", "scoring_rule", "why"]].copy()
             review["expected_answer"] = review["expected_answer"].map(lambda value: json.dumps(value, ensure_ascii=False))
             st.dataframe(review, use_container_width=True, hide_index=True)
 
