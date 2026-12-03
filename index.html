@@ -8,12 +8,15 @@
 
 <style>
 :root {
-  --navy: #102b42;
-  --ink: #17354e;
-  --blue: #2e6f9f;
-  --muted: #526b7e;
-  --line: #c6d8e5;
-  --paper: #f2f7fb;
+  --navy: #2d203d;
+  --ink: #30263a;
+  --blue: #7654a4;
+  --muted: #685d72;
+  --line: #e0d8e9;
+  --paper: #faf8fc;
+  --lavender: #b49ae2;
+  --coral: #e87970;
+  --gold: #e9bd51;
 }
 
 * { box-sizing: border-box; }
@@ -25,25 +28,26 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: radial-gradient(ellipse at 10% 0%, #ede5f7, transparent 30%), var(--paper);
   color: var(--ink);
   font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 a {
-  color: #165e91;
+  color: var(--blue);
   text-underline-offset: 3px;
 }
 
 a:focus-visible {
-  outline: 3px solid #317eae;
+  outline: 3px solid var(--coral);
   outline-offset: 3px;
 }
 
 header {
   background:
-    radial-gradient(ellipse at 80% 0%, #347bad55, transparent 42%),
-    linear-gradient(135deg, #0c263b, #1d4e73);
+    radial-gradient(ellipse at 82% 0%, #e8797044, transparent 36%),
+    radial-gradient(ellipse at 8% 100%, #b49ae233, transparent 38%),
+    linear-gradient(135deg, #241a32, #543766);
   color: #f5f9fc;
   padding: 20px max(20px, calc((100vw - 1080px) / 2)) 55px;
 }
@@ -59,11 +63,13 @@ nav {
 nav a {
   color: #eff7fc;
   text-decoration: none;
-  border: 1px solid #93b6ce;
+  border: 1px solid #c5b5d7;
   border-radius: 999px;
-  padding: 5px 11px;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  padding: 6px 12px;
   font-size: 14px;
 }
+nav a:hover { background: #ffffff20; border-color: #f1c5bf; transform: translateY(-1px); }
 
 .hero {
   max-width: 1080px;
@@ -77,7 +83,7 @@ nav a {
   font-weight: 800;
 }
 
-.hero .kicker { color: #c7dfef; }
+.hero .kicker { color: #f1d58c; }
 
 h1 {
   font: clamp(48px, 8vw, 76px)/.98 Georgia, serif;
@@ -99,25 +105,27 @@ h3 {
 
 .lead {
   font-size: 21px;
-  color: #e4eff7;
+  color: #f3eafa;
   max-width: 760px;
 }
 
 .hero p:last-of-type {
   max-width: 750px;
-  color: #c9dce9;
+  color: #e4d6ed;
 }
 
 .button {
   display: inline-block;
-  background: #f7fbfe;
-  color: #17354e;
+  background: linear-gradient(115deg, #f5effd, #fff7e3);
+  color: #3a2a4b;
   text-decoration: none;
   font-weight: 750;
   border-radius: 9px;
-  padding: 10px 15px;
+  padding: 10px 16px;
   margin: 8px 8px 0 0;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
+.button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px #1f12301c; }
 
 main, footer {
   max-width: 1080px;
@@ -131,7 +139,7 @@ section {
   border-radius: 16px;
   padding: clamp(22px, 4vw, 36px);
   margin: 20px 0;
-  box-shadow: 0 8px 24px #1d48620b;
+  box-shadow: 0 8px 24px #3820470b;
   scroll-margin-top: 15px;
 }
 
@@ -153,15 +161,16 @@ section {
 }
 
 .card, .scorecard {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
-  background: linear-gradient(155deg, #fff, #f7fbfe);
+  background: linear-gradient(155deg, #fff, #faf6fd);
 }
 
 .callout {
-  background: #eaf3f9;
-  border-left: 4px solid var(--blue);
+  background: linear-gradient(115deg, #f0eafa, #fff7e7);
+  border-left: 4px solid var(--coral);
   padding: 14px 17px;
   border-radius: 7px;
   margin-top: 18px;
@@ -175,11 +184,15 @@ section {
 }
 
 .step {
-  background: linear-gradient(150deg, #eef6fb, #e2eff8);
-  border: 1px solid #c6dce9;
+  background: linear-gradient(150deg, #f5f0fb, #fff9f0);
+  border: 1px solid #dfd3e9;
   border-radius: 12px;
-  padding: 15px;
+  padding: 16px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
+.step:nth-child(3n+2) { background: linear-gradient(145deg, #fff0ee, #fff9f2); border-color: #f0d1c9; }
+.step:nth-child(3n) { background: linear-gradient(145deg, #fff8e6, #f7f0fb); border-color: #eadcb5; }
+.card:hover, .scorecard:hover, .step:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #39234b12; border-color: #c7b0df; }
 
 .step b, .step span { display: block; }
 
@@ -192,11 +205,11 @@ section {
 .frame-wrap {
   padding: 12px;
   border-radius: 15px;
-  background: linear-gradient(135deg, #102b42, #2a6794);
+  background: linear-gradient(130deg, #39264e, #76518f 58%, #a85d6a);
 }
 
 .frame-top {
-  color: #e8f3fa;
+  color: #f3eafa;
   padding: 4px 8px 12px;
   font-size: 14px;
 }
@@ -236,12 +249,12 @@ section {
 .score-num {
   font-size: 30px;
   font-weight: 850;
-  color: var(--blue);
+  color: #7855a3;
 }
 
 .track {
   height: 11px;
-  background: #dce9f1;
+  background: #e9e1ef;
   border-radius: 999px;
   overflow: hidden;
   margin: 9px 0;
@@ -249,10 +262,10 @@ section {
 
 .fill {
   height: 100%;
-  background: linear-gradient(90deg, #245f8c, #69a4ce);
+  background: linear-gradient(90deg, #7654a4, #e87970 65%, #e9bd51);
 }
 
-.baseline .fill { background: #90adc2; }
+.baseline .fill { background: #c9bed5; }
 
 .small {
   font-size: 14px;
@@ -288,6 +301,8 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .card, .scorecard, .step, .button, nav a { transition: none; }
+  .card, .scorecard, .step, .button, nav a { transition: none; }
 }
 </style>
 </head>
@@ -307,10 +322,10 @@ footer {
   </nav>
 
   <div class="hero">
-    <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
+    <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Explore how population level mental health indicators vary by year, place, and population.</p>
-    <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
+    <p class="lead">Help users understand where mental-health disparities exist, how they change over time, and which populations may merit closer public-health attention.</p>
+    <p>Mind the Gap is a public-health data exploration and insight tool using the CDC U.S. Chronic Disease Indicators. Compare selected locations and populations, explore trends, and notice where data gaps limit interpretation.</p>
   </div>
 </header>
 
@@ -321,16 +336,13 @@ footer {
     <h2>A clearer view of mental health data</h2>
 
     <p class="intro">
-      The CDC Mental health data can be difficult to compare because information varies
-      across years, locations, and populations, and some groups have missing data.
-      Mind the Gap brings CDC data into one interactive application where users
-      can explore trends, compare groups, and identify gaps in available information.
+      CDC mental-health indicators vary across years, locations, and populations, and missing observations can limit comparisons. Mind the Gap brings these records into one public-health exploration tool so users can see where indicators differ, how patterns change over time, and which findings may warrant closer investigation.
     </p>
 
     <div class="grid">
       <div class="card">
-        <h3>What it does?</h3>
-        <p>Allows users to filter CDC mental-health data, compare results, view trends, identify limiations and get a short summary.</p>
+        <h3>What you can explore</h3>
+        <p>Compare CDC mental-health indicators across selected locations, years, and demographic populations. Review trends, data coverage, and an evidence-based summary.</p>
       </div>
 
       <div class="card">
@@ -339,8 +351,8 @@ footer {
       </div>
 
       <div class="card">
-        <h3>Purpose</h3>
-        <p>Make it easier to understand mental health data and identify differences or gaps that may need further research.</p>
+        <h3>End goal</h3>
+        <p>Make disparities and data limitations easier to understand, and help users identify questions for future public-health research.</p>
       </div>
     </div>
 
@@ -366,7 +378,7 @@ footer {
         <h3>Dataset</h3>
         <ul>
           <li>Mental Health Filtered: 21,883 rows, 24 columns</li>
-          <li>Five mental health related questions</li>
+          <li>Five mental-health questions</li>
           <li>Dataset goes from years 2019-2023</li>
           <li>Includes percentages and days values</li>
         </ul>
@@ -379,7 +391,7 @@ footer {
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions can use different units and estimate types, so the application keeps those measures separate. Additionally, any comparison edits to only have filtering options that match that filter.</p>
+        <p>Questions use different units and estimate types, so the application keeps them separate and offers comparison filters that match the selected measure.</p>
       </div>
     </div>
   </section>
@@ -390,7 +402,7 @@ footer {
 
     
 <p class="intro">
-  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and an summary to help users compare categories and understand changes over time.
+  Users choose filters in the Streamlit application. The existing AI agent retrieves matching CDC records, checks data quality and coverage with its three Python tools, and analyzes the selected data. A separate API request generates the summary, while scikit-learn fits historical trends. The application brings these outputs together so users can compare populations, notice data limitations, and identify questions for further public-health investigation.
 </p>
 
 
@@ -412,7 +424,7 @@ footer {
     <b>2 · Web Interface</b>
     <span>
       The Streamlit interface collects user selections
-      and sends the requested filters to the Python.
+      and sends the selected filters to the data service.
     </span>
   </div>
 
@@ -429,7 +441,7 @@ footer {
     <b>4 · LLM Summary</b>
     <span>
       A separate API request uses the analyzed results
-      to generate a explanation of the selected mental health indicators.
+      to generate an explanation of the selected mental-health indicators.
     </span>
   </div>
 
@@ -522,7 +534,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to test how accurately the AI Agent summary explains findings from the selected CDC filters. <p><b><small> This shown in the interactive application.</small></b></p>
   </p>
 <div class="stats">
     <div class="scorecard">
