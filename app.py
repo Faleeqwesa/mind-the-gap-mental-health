@@ -162,6 +162,36 @@ if st.button("Generate graph and Summary", type="primary"):
             else:
                 st.info("The service did not return year-coverage details for this selection.")
 
+            coverage = answer.get("coverage", {})
+            retrieval = answer.get("retrieval", {})
+            matching_records = coverage.get("matching_records", retrieval.get("matching_rows"))
+            records_with_values = coverage.get("records_with_numeric_values", retrieval.get("rows_with_values"))
+            records_missing_values = coverage.get("records_missing_numeric_values", retrieval.get("rows_missing_values"))
+            if matching_records is not None:
+                coverage_columns = st.columns(3)
+                coverage_columns[0].metric("Matching CDC records", matching_records)
+                coverage_columns[1].metric("Records with numeric values", records_with_values or 0)
+                coverage_columns[2].metric("Records missing numeric values", records_missing_values or 0)
+
+            missing_locations = coverage.get("selected_locations_without_matching_records", [])
+            missing_groups = coverage.get("selected_demographic_groups_without_matching_records", [])
+            if missing_locations:
+                st.warning("Selected locations with no matching records for these filters: " + ", ".join(missing_locations))
+            if missing_groups:
+                st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
+
+            observed_groups = coverage.get("observed_demographic_groups_by_category", {})
+            group_inventory = [
+                f"{category}: {', '.join(observed)}"
+                for category, observed in observed_groups.items() if observed
+            ]
+            if group_inventory:
+                st.caption(
+                    "Demographic groups observed in this selected data scope: "
+                    + "; ".join(group_inventory)
+                    + ". This is an inventory of observed groups; it does not imply that every group should have a record in every location or year."
+                )
+
             if run_summary_check:
                 checks = score_benchmark_summary(payload, answer, answer.get("explanation", ""))
                 passed = sum(item["pass"] for item in checks)
@@ -192,6 +222,67 @@ if st.button("Generate graph and Summary", type="primary"):
                                           "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat")
                 else:
                     st.info("A linear trend needs observed values from more than one year.")
+
+            st.markdown("### 5. Next steps")
+            next_steps = []
+            if not d.empty and compare != "Year" and d["Compare"].nunique() > 1:
+                years_by_series = [
+                    set(group["Year"].astype(int))
+                    for _, group in d.groupby("Compare", sort=False)
+                ]
+                shared_years = set.intersection(*years_by_series) if years_by_series else set()
+                if shared_years:
+                    shared_year = max(shared_years)
+                    matched = d[d["Year"].astype(int) == shared_year]
+                    target = matched.loc[matched["Value"].idxmax()]
+                    value_unit = "%" if u == "%" else ("days" if "day" in q.lower() else u.lower())
+                    target_group = f'{target["StratificationCategory1"]}: {target["Stratification1"]}'
+                    next_steps.append(
+                        f'Research lead: {target_group} in {target["LocationDesc"]} had the highest observed value among the selected comparisons in {shared_year} ({target["Value"]:.1f} {value_unit}). Use this as a prompt for local research and discussion with public-health and community partners; it does not explain why the value is higher or prove which support is needed.'
+                    )
+                else:
+                    next_steps.append(
+                        "Comparison follow-up: the selected comparison series have no shared year with numeric estimates. Gather aligned observations before drawing conclusions about differences."
+                    )
+
+            if not d.empty:
+                rising_groups = []
+                for (location, category, group_name), series in d.groupby(
+                    ["LocationDesc", "StratificationCategory1", "Stratification1"],
+                    sort=False,
+                ):
+                    series = series.sort_values("Year")
+                    if len(series) > 1 and float(series.iloc[-1]["Value"]) > float(series.iloc[0]["Value"]):
+                        rising_groups.append(f"{category}: {group_name} in {location}")
+                if rising_groups:
+                    next_steps.append(
+                        "Trend to investigate: values rose between the first and last observed years for "
+                        + "; ".join(rising_groups[:3])
+                        + ". Check whether the pattern persists and examine local context; the trend alone does not establish a cause."
+                    )
+
+            coverage_gaps = []
+            if any(quality.get("missing_years_by_location", {}).values()):
+                coverage_gaps.append("missing years")
+            if missing_locations:
+                coverage_gaps.append("selected locations without matching records")
+            if missing_groups:
+                coverage_gaps.append("selected groups without matching records")
+            if records_missing_values:
+                coverage_gaps.append(f"{records_missing_values} records without numeric estimates")
+            if coverage_gaps:
+                next_steps.append(
+                    "Coverage follow-up: confirm " + ", ".join(coverage_gaps)
+                    + " before interpreting the comparison or prioritizing research and support. Missing values are not zero."
+                )
+            else:
+                next_steps.append(
+                    f"Discuss the {', '.join(dcats)} / {', '.join(groups)} results with local partners and compare them with other local information before deciding what research or support is appropriate."
+                )
+            next_steps.append(
+                "Why it matters: these population-level CDC indicators can help focus future research, but they cannot identify individual needs, establish causes, or show which intervention will work."
+            )
+            st.markdown("\n".join(f"- {step}" for step in next_steps))
 
         except Exception as e:
             st.error("The comparison request failed. The details below identify what needs fixing.")
