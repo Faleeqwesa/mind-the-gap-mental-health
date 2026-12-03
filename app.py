@@ -613,49 +613,18 @@ if "mindgap_result" in st.session_state:
         benchmark_result = score_benchmark_summary(
             payload, answer, answer.get("explanation", ""), recommendations
         )
-        st.markdown("Benchmarking check")
-        st.metric("Overall benchmark score", f"{benchmark_result['overall_score']}/100")
-        if benchmark_result["critical_errors"]:
-            st.error(
-                "Critical errors detected. The overall score is capped at 49 until these are resolved."
-                if benchmark_result["critical_error_cap_applied"]
-                else "Critical errors detected. Review them separately from the category score."
-            )
-            for error in benchmark_result["critical_errors"]:
-                st.markdown(f"- **{error['type']}:** {error['detail']}")
-        else:
-            st.success("No critical errors were detected by the deterministic checks.")
-
-        category_columns = st.columns(5)
-        for column, (category, score) in zip(category_columns, benchmark_result["category_scores"].items()):
-            column.metric(category, f"{score['score']:g}/{score['max']}")
-
-        st.caption(benchmark_result["scoring_note"])
-        st.markdown(f"**Recommended Next Steps usefulness:** {benchmark_result['recommendation_usefulness']}")
-
-        good = benchmark_result["what_went_well"]
-        missed = benchmark_result["what_was_missed"]
-        if good:
-            st.markdown("**What met the criteria**")
-            for item in good:
-                st.markdown(f"- {item}")
-        if missed:
-            st.markdown("**What was missed or incomplete**")
-            for item in missed:
-                st.markdown(f"- {item}")
-        with st.expander("Review all 20 factual checks"):
-            review = pd.DataFrame(benchmark_result["data_checks"])[
+        checks = benchmark_result["data_checks"]
+        passed = sum(item["pass"] for item in checks)
+        st.markdown("**Benchmarking check**")
+        st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
+        with st.expander("Review all 20 questions"):
+            review = pd.DataFrame(checks)[
                 ["id", "question", "pass", "expected_answer", "scoring_rule", "why"]
             ].copy()
             review["expected_answer"] = review["expected_answer"].map(
                 lambda value: json.dumps(value, ensure_ascii=False)
             )
             st.dataframe(review, use_container_width=True, hide_index=True)
-        with st.expander("Review writing and recommendation criteria"):
-            quality_review = pd.DataFrame(benchmark_result["quality_checks"])[
-                ["category", "criterion", "status", "why"]
-            ].copy()
-            st.dataframe(quality_review, use_container_width=True, hide_index=True)
 
     st.markdown("### 4. Recommended Next Steps")
     if recommendations:
