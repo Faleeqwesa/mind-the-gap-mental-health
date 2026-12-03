@@ -11,51 +11,70 @@ API = os.getenv("RENDER_API_BASE", "https://cdc-mental-health-agent-api.onrender
 
 
 def render_summary(explanation):
-    """Format the existing AI response for scanning without changing its claims."""
+    """Organize the existing explanation into scannable, evidence-linked sections."""
     text = str(explanation or "").strip()
     if not text:
         st.info("No summary text was returned for this selection.")
         return
 
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    bullets = []
-    for line in lines:
-        cleaned = line.lstrip("-*• ").strip()
-        if cleaned:
-            bullets.append(cleaned)
-    if not bullets:
+    sections = {
+        "Key Finding": [],
+        "Patterns and Trends": [],
+        "Why It Matters": [],
+        "Data Limitations": [],
+    }
+    aliases = {
+        "key finding": "Key Finding",
+        "main finding": "Key Finding",
+        "takeaway": "Key Finding",
+        "patterns and trends": "Patterns and Trends",
+        "patterns": "Patterns and Trends",
+        "trend": "Patterns and Trends",
+        "comparison": "Patterns and Trends",
+        "why it matters": "Why It Matters",
+        "public health relevance": "Why It Matters",
+        "data limitations": "Data Limitations",
+        "limitations": "Data Limitations",
+        "limitation": "Data Limitations",
+        "coverage": "Data Limitations",
+    }
+    current = None
+    for raw in text.splitlines():
+        line = raw.strip().lstrip("-*• ").strip()
+        if not line:
+            continue
+        clean_label = line.strip("#* ").rstrip(":").strip().lower()
+        if clean_label in aliases:
+            current = aliases[clean_label]
+            continue
+        if ":" in line:
+            label, detail = line.split(":", 1)
+            section = aliases.get(label.strip("*# ").lower())
+            if section:
+                current = section
+                line = detail.strip()
+                if not line:
+                    continue
+        if current is None:
+            lower = line.lower()
+            if any(word in lower for word in ("missing year", "missing value", "coverage", "incomplete", "no matching record")):
+                current = "Data Limitations"
+            elif any(word in lower for word in ("increased", "decreased", "trend", "higher", "lower", "difference", "compared")):
+                current = "Patterns and Trends"
+            else:
+                current = "Key Finding"
+        if line and line not in sections[current]:
+            sections[current].append(line)
+
+    if not any(sections.values()):
         st.markdown(text)
         return
 
-    labels = ("key finding", "main finding", "takeaway")
-    main_index = next(
-        (
-            index for index, line in enumerate(bullets)
-            if line.lstrip("*").split(":", 1)[0].rstrip("*").strip().lower() in labels
-        ),
-        None,
-    )
-    if main_index is not None:
-        main = bullets.pop(main_index)
-        _, takeaway = main.split(":", 1)
-        with st.container(border=True):
-            st.markdown("**Main finding**")
-            st.markdown(takeaway.strip().strip("*"))
-
-    rendered = []
-    for line in bullets:
-        cleaned = line.strip("*").strip()
-        if ":" in cleaned:
-            label, detail = cleaned.split(":", 1)
-            if label.strip().lower() in {
-                "comparison", "trend", "data context", "coverage",
-                "public health relevance", "limitation", "limitations",
-            }:
-                rendered.append(f"- **{label.strip()}:** {detail.strip()}")
-                continue
-        rendered.append(f"- {cleaned}")
-    if rendered:
-        st.markdown("\n".join(rendered))
+    for heading, items in sections.items():
+        if not items:
+            continue
+        st.markdown(f"**{heading}**")
+        st.markdown("\\n".join(f"- {item}" for item in items))
 
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
@@ -63,7 +82,7 @@ st.markdown("""
 <div class="mtg-hero">
   <span class="mtg-eyebrow">CDC mental-health indicators · 2019–2023</span>
   <h1>Mind the Gap</h1>
-  <p class="mtg-lead">See where mental-health indicators differ, how they change over time, and which populations may merit closer public-health attention.</p>
+  <p class="mtg-lead">Discover patterns. Understand disparities. Inform public health action.</p>\n  <p>Explore how population-level mental-health indicators vary by year, place, and population.</p>
   <p>Explore the CDC U.S. Chronic Disease Indicators by place, year, and population. Compare selected measures, spot patterns and data gaps, and identify findings worth further investigation.</p>
   <div class="mtg-note">A public-health data exploration tool. These population estimates support inquiry; they are not individual assessments or proof of cause.</div>
 </div>
@@ -227,7 +246,7 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                 st.plotly_chart(fig, use_container_width=True)
 
             with st.container(border=True):
-                st.markdown("### 2 · AI-generated summary")
+                st.markdown("### 2 · Public Health Insights")
                 render_summary(answer.get("explanation", "The agent returned data without a text explanation."))
 
             st.markdown("### 3. Data coverage")
@@ -312,7 +331,7 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                 else:
                     st.info("A linear trend needs observed values from more than one year.")
 
-            st.markdown("### 5 · Next steps")
+            st.markdown("### 5 · Recommended Areas for Further Investigation")
             next_steps = []
             if not d.empty and compare != "Year" and d["Compare"].nunique() > 1:
                 years_by_series = [
@@ -327,11 +346,11 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                     value_unit = "%" if u == "%" else ("days" if "day" in q.lower() else u.lower())
                     target_group = f'{target["StratificationCategory1"]}: {target["Stratification1"]}'
                     next_steps.append(
-                        f'Research lead: {target_group} in {target["LocationDesc"]} had the highest observed value among the selected comparisons in {shared_year} ({target["Value"]:.1f} {value_unit}). Use this as a prompt for local research and discussion with public-health and community partners; it does not explain why the value is higher or prove which support is needed.'
+                        f'Compare {target_group} in {target["LocationDesc"]} with the other selected groups in {shared_year} ({target["Value"]:.1f} {value_unit} was the highest observed value). Check additional years and local evidence to see whether this difference persists before deciding what further research or support may be useful.'
                     )
                 else:
                     next_steps.append(
-                        "Comparison follow-up: the selected comparison series have no shared year with numeric estimates. Gather aligned observations before drawing conclusions about differences."
+                        "The selected comparison series have no shared year with numeric estimates. First gather aligned observations; without them, a direct difference cannot be established."
                     )
 
             if not d.empty:
@@ -345,9 +364,9 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                         rising_groups.append(f"{category}: {group_name} in {location}")
                 if rising_groups:
                     next_steps.append(
-                        "Trend to investigate: values rose between the first and last observed years for "
+                        "Check whether the observed increase for "
                         + "; ".join(rising_groups[:3])
-                        + ". Check whether the pattern persists and examine local context; the trend alone does not establish a cause."
+                        + " continues in later years and whether it appears in other selected groups or locations. This pattern alone does not establish a cause."
                     )
 
             coverage_gaps = []
@@ -361,33 +380,12 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                 coverage_gaps.append(f"{records_missing_values} records without numeric estimates")
             if coverage_gaps:
                 next_steps.append(
-                    "Coverage follow-up: confirm " + ", ".join(coverage_gaps)
-                    + " before interpreting the comparison or prioritizing research and support. Missing values are not zero."
+                    "Investigate " + ", ".join(coverage_gaps)
+                    + " before interpreting the comparison. Comparable observations could clarify whether apparent differences reflect data coverage; missing values are not zero."
                 )
             else:
                 next_steps.append(
-                    f"Discuss the {', '.join(dcats)} / {', '.join(groups)} results with local partners and compare them with other local information before deciding what research or support is appropriate."
+                    f"Compare the selected {', '.join(dcats)} group(s) with another available population or location to check whether the observed pattern is specific to this selection. Use local context before proposing further research or support."
                 )
-            next_steps.append(
-                "Why it matters: these population-level CDC indicators can help focus future research, but they cannot identify individual needs, establish causes, or show which intervention will work."
-            )
-            st.markdown("\n".join(f"- {step}" for step in next_steps))
-
-        except Exception as e:
-            st.error("The comparison request failed. The details below identify what needs fixing.")
-            if isinstance(e, requests.HTTPError) and e.response is not None:
-                try:
-                    error_body = e.response.json()
-                    detail = error_body.get("detail", error_body)
-                except ValueError:
-                    detail = e.response.text or "The API returned an unreadable error response."
-                st.warning(f"API response ({e.response.status_code}): {detail}")
-            else:
-                st.warning(f"{type(e).__name__}: {str(e)[:500] or 'No additional error details were provided.'}")
-            with st.expander("Technical details"):
-                st.caption(f"{type(e).__name__}: {str(e)[:1000]}")
-
-with st.expander("Limitations and methods"):
-    st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
-
+            st.caption("These recommendations support further inquiry using population-level estimates; they do not identify individual needs, establish causes, or determine interventions.")
 
