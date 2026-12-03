@@ -10,69 +10,247 @@ from evaluation import score_benchmark_summary
 API = os.getenv("RENDER_API_BASE", "https://cdc-mental-health-agent-api.onrender.com").rstrip("/")
 
 
-def render_summary(explanation):
-    """Format the existing AI explanation for a concise, scannable display."""
-    text = str(explanation or "").strip()
-    if not text:
-        st.info("No summary text was returned for this selection.")
-        return
+def format_value(value, unit):
+    suffix = "days" if unit == "Number" else "%"
+    return f"{float(value):.1f} {suffix}"
 
-    sections = {
-        "Key finding": [],
-        "Patterns and trends": [],
-        "Why it may matter": [],
-        "Data limitations": [],
+
+def build_public_health_insights(
+    data, unit, missing_by_location, missing_locations, missing_groups,
+    records_missing_values,
+):
+    """Summarize patterns that are directly supported by returned annual estimates."""
+    values = data.dropna(subset=["Year", "Value"]).copy() if not data.empty else data.copy()
+    insights = {
+        "key": "No numeric estimates were returned for this selection.",
+        "pattern": "A year-to-year pattern or matched population difference cannot be established.",
+        "relevance": "Validate the available source data before using this selection to guide further assessment or planning.",
+        "limitation": "",
     }
-    aliases = {
-        "key finding": "Key finding",
-        "main finding": "Key finding",
-        "takeaway": "Key finding",
-        "patterns and trends": "Patterns and trends",
-        "patterns": "Patterns and trends",
-        "trend": "Patterns and trends",
-        "comparison": "Patterns and trends",
-        "why it matters": "Why it may matter",
-        "public health relevance": "Why it may matter",
-        "data limitations": "Data limitations",
-        "limitations": "Data limitations",
-        "limitation": "Data limitations",
-        "coverage": "Data limitations",
-    }
-    current = None
-    for raw in text.splitlines():
-        line = raw.strip().lstrip("-*• ").strip()
-        if not line:
-            continue
-        label = line.strip("#* ").rstrip(":").strip().lower()
-        if label in aliases:
-            current = aliases[label]
-            continue
-        if ":" in line:
-            heading, detail = line.split(":", 1)
-            if heading.strip("*# ").lower() in aliases:
-                current = aliases[heading.strip("*# ").lower()]
-                line = detail.strip()
-                if not line:
-                    continue
-        if current is None:
-            lower = line.lower()
-            if any(term in lower for term in ("missing year", "missing value", "coverage", "incomplete", "no matching record")):
-                current = "Data limitations"
-            elif any(term in lower for term in ("trend", "higher", "lower", "difference", "compared", "increased", "decreased")):
-                current = "Patterns and trends"
+    if not values.empty:
+        values["Year"] = pd.to_numeric(values["Year"], errors="coerce")
+        values = values.dropna(subset=["Year", "Value"]).sort_values("Year")
+        series_names = values["Compare"].dropna().astype(str).unique().tolist()
+        shared_years = set.intersection(*[
+            set(group["Year"].astype(int).unique())
+            for _, group in values.groupby("Compare", sort=False)
+        ]) if len(series_names) > 1 else set()
+
+        if len(series_names) > 1 and shared_years:
+            ranked_years = {}
+            for year in sorted(shared_years):
+                same_year = values[values["Year"].astype(int) == year]
+                top = same_year.loc[same_year["Value"].idxmax()]
+                bottom = same_year.loc[same_year["Value"].idxmin()]
+                ranked_years[year] = (str(top["Compare"]), str(bottom["Compare"]), float(top["Value"]), float(bottom["Value"]))
+            latest_year = max(ranked_years)
+            high_name, low_name, high_value, low_value = ranked_years[latest_year]
+            gap = high_value - low_value
+            top_years = sum(row[0] == high_name for row in ranked_years.values())
+            if gap > 0.05:
+                if len(ranked_years) > 1:
+                    insights["key"] = (
+                        f"{high_name} had the highest selected estimate in {top_years} of {len(ranked_years)} shared years. "
+                        f"In {latest_year}, it was {format_value(high_value, unit)} versus "
+                        f"{format_value(low_value, unit)} for {low_name}."
+                    )
+                    if top_years == len(ranked_years):
+                        insights["pattern"] = f"The same comparison group ranked highest across all {len(ranked_years)} shared years; the difference is recurring in this selection."
+                        insights["relevance"] = "A recurring population-level difference can help public health teams decide where additional assessment or monitoring may be useful; it does not explain the cause."
+                    else:
+                        insights["pattern"] = f"The highest-ranked group changed in some shared years ({top_years} of {len(ranked_years)} years ranked {high_name} highest), so the ordering is not fully consistent."
+                        insights["relevance"] = "A changing ranking is a reason to validate the estimates and local context before treating one population as a priority."
+                else:
+                    insights["key"] = (
+                        f"In {latest_year}, {high_name} was {format_value(high_value, unit)} and "
+                        f"{low_name} was {format_value(low_value, unit)}."
+                    )
+                    insights["pattern"] = "Only one shared year is available, so this result cannot show whether the difference is persistent."
+                    insights["relevance"] = "Treat this as a finding to validate with another surveillance source, not as evidence of an enduring disparity."
             else:
-                current = "Key finding"
-        if line and line not in sections[current]:
-            sections[current].append(line)
+                insights["key"] = f"The selected groups were within {gap:.1f} {('days' if unit == 'Number' else 'percentage points')} in {latest_year}."
+                insights["pattern"] = (
+                    f"The highest-ranked group changed across {len(ranked_years)} shared years."
+                    if top_years < len(ranked_years)
+                    else f"{high_name} remained highest across {len(ranked_years)} shared years, with a small observed separation in the latest year."
+                )
+                insights["relevance"] = "These estimates do not show a clear separation in the latest shared year; they cannot rule out differences outside the selected years or groups."
+        elif len(series_names) > 1:
+            insights["key"] = "The selected comparison series have no shared year with numeric estimates."
+            insights["pattern"] = "A same-year population difference cannot be established from this selection."
+            insights["relevance"] = "Align coverage or validate records before interpreting a difference or using the results for planning."
+        else:
+            trends = []
+            for name, group in values.groupby("Compare", sort=False):
+                group = group.sort_values("Year").drop_duplicates("Year")
+                if len(group) < 2:
+                    continue
+                changes = group["Value"].astype(float).diff().dropna().tolist()
+                net_change = float(group.iloc[-1]["Value"]) - float(group.iloc[0]["Value"])
+                if abs(net_change) > 0.05:
+                    trends.append((abs(net_change), str(name), group, changes, net_change))
+            if trends:
+                _, name, group, changes, net_change = max(trends, key=lambda item: item[0])
+                first, last = group.iloc[0], group.iloc[-1]
+                rising_each_step = all(change > 0.05 for change in changes)
+                falling_each_step = all(change < -0.05 for change in changes)
+                direction = "rose" if net_change > 0 else "fell"
+                insights["key"] = (
+                    f"{name} {direction} by {abs(net_change):.1f} {('days' if unit == 'Number' else 'percentage points')} "
+                    f"from {int(first['Year'])} to {int(last['Year'])}."
+                )
+                if rising_each_step or falling_each_step:
+                    word = "increased" if rising_each_step else "decreased"
+                    insights["pattern"] = f"The estimate {word} at every observed year-to-year step across {len(changes)} intervals."
+                    insights["relevance"] = "A consistent direction can support continued monitoring; the estimates alone do not identify causes or predict future values."
+                else:
+                    low, high = float(group["Value"].min()), float(group["Value"].max())
+                    insights["pattern"] = (
+                        f"Values fluctuated between {format_value(low, unit)} and {format_value(high, unit)}; "
+                        "the endpoint change does not describe every year in between."
+                    )
+                    insights["relevance"] = "The fluctuation suggests monitoring the next reporting period before interpreting the endpoint as a continuing trend."
+            else:
+                years = sorted(values["Year"].astype(int).unique())
+                if len(years) < 2:
+                    insights["key"] = f"Only one year of numeric estimates is available ({years[0]})."
+                    insights["pattern"] = "A change over time cannot be assessed from one year."
+                    insights["relevance"] = "Validate the estimate and wait for comparable reporting periods before using it to infer a trend."
+                else:
+                    insights["key"] = "No clear endpoint change was detected across the observed years."
+                    insights["pattern"] = f"The selected series spans {years[0]}–{years[-1]}, but its first and last estimates are similar."
+                    insights["relevance"] = "A stable endpoint does not rule out changes within the period or differences in other populations."
 
-    if not any(sections.values()):
-        st.markdown(text)
-        return
+    limitation_parts = []
+    known_year_details = bool(missing_by_location)
+    if known_year_details:
+        year_gaps = [
+            f"{location}: {', '.join(map(str, years_missing))}"
+            for location, years_missing in missing_by_location.items() if years_missing
+        ]
+        if year_gaps:
+            limitation_parts.append("missing years (" + "; ".join(year_gaps[:2]) + ")")
+    if missing_locations:
+        limitation_parts.append("selected locations without matches (" + ", ".join(missing_locations[:2]) + ")")
+    if missing_groups:
+        limitation_parts.append("selected groups without matches (" + ", ".join(missing_groups[:2]) + ")")
+    if records_missing_values is not None and records_missing_values > 0:
+        limitation_parts.append(f"{records_missing_values} matched records without numeric estimates")
+    if limitation_parts:
+        insights["limitation"] = "Interpret with care because this selection includes " + "; ".join(limitation_parts) + ". Missing values are not zero."
+    elif not known_year_details and records_missing_values is None:
+        insights["limitation"] = "Coverage counts were not returned for every dimension; these population-level estimates do not establish cause or individual need."
+    else:
+        insights["limitation"] = "No missing coverage was reported for this selection; these population-level estimates remain descriptive and do not establish cause or individual need."
+    return insights
 
-    for heading, items in sections.items():
-        if items:
-            st.markdown(f"**{heading}**")
-            st.markdown("\\n".join(f"- {item}" for item in items[:2]))
+
+def build_recommended_next_steps(
+    data, unit, missing_by_location, missing_locations, missing_groups,
+    records_missing_values,
+):
+    """Turn supported patterns and known gaps into concise public-health actions."""
+    recommendations = []
+    values = data.dropna(subset=["Year", "Value"]).copy() if not data.empty else data.copy()
+    if not values.empty:
+        values["Year"] = pd.to_numeric(values["Year"], errors="coerce")
+        values = values.dropna(subset=["Year", "Value"])
+        series_names = values["Compare"].dropna().astype(str).unique().tolist()
+        shared_years = set.intersection(*[
+            set(group["Year"].astype(int).unique())
+            for _, group in values.groupby("Compare", sort=False)
+        ]) if len(series_names) > 1 else set()
+        value_unit = "days" if unit == "Number" else "percentage points"
+
+        if len(series_names) > 1 and shared_years:
+            latest_year = max(shared_years)
+            latest = values[values["Year"].astype(int) == latest_year]
+            high = latest.loc[latest["Value"].idxmax()]
+            low = latest.loc[latest["Value"].idxmin()]
+            gap = float(high["Value"]) - float(low["Value"])
+            if gap >= 1.0:
+                years_top = 0
+                for year in shared_years:
+                    year_rows = values[values["Year"].astype(int) == year]
+                    top = year_rows.loc[year_rows["Value"].idxmax()]
+                    years_top += str(top["Compare"]) == str(high["Compare"])
+                if len(shared_years) > 1 and years_top == len(shared_years):
+                    recommendations.append((
+                        "Validate the recurring difference",
+                        f"{high['Compare']} ranked highest in {years_top} shared years, with a {gap:.1f} {value_unit} gap in {latest_year}; confirm it against another surveillance source before using it in planning.",
+                    ))
+                else:
+                    recommendations.append((
+                        "Validate before planning",
+                        f"The {gap:.1f} {value_unit} gap between {high['Compare']} and {low['Compare']} appears in {latest_year}; corroborate it with another credible source before treating it as a persistent disparity.",
+                    ))
+        elif len(series_names) > 1:
+            recommendations.append((
+                "Resolve the comparison gap",
+                "The selected series have no shared year with numeric values; confirm reporting coverage before drawing conclusions or allocating follow-up.",
+            ))
+
+        trend_candidates = []
+        for name, group in values.groupby("Compare", sort=False):
+            group = group.sort_values("Year").drop_duplicates("Year")
+            if len(group) < 2:
+                continue
+            changes = group["Value"].astype(float).diff().dropna().tolist()
+            net_change = float(group.iloc[-1]["Value"]) - float(group.iloc[0]["Value"])
+            if abs(net_change) < 0.5:
+                continue
+            consistent = all(change > 0.05 for change in changes) or all(change < -0.05 for change in changes)
+            trend_candidates.append((abs(net_change), str(name), group, net_change, consistent))
+        if trend_candidates and len(recommendations) < 3:
+            _, name, group, net_change, consistent = max(trend_candidates, key=lambda item: item[0])
+            direction = "rose" if net_change > 0 else "fell"
+            start_year, end_year = int(group.iloc[0]["Year"]), int(group.iloc[-1]["Year"])
+            pattern = "without a year-to-year reversal" if consistent else "between the first and last observed years"
+            recommendations.append((
+                "Set up a monitoring review",
+                f"The estimate for {name} {direction} {abs(net_change):.1f} {value_unit} from {start_year} to {end_year} {pattern}; review the next reporting cycle before changing plans.",
+            ))
+
+    coverage_gaps = []
+    year_gaps = [
+        f"{location}: {', '.join(map(str, years_missing))}"
+        for location, years_missing in missing_by_location.items() if years_missing
+    ]
+    if year_gaps:
+        coverage_gaps.append("missing years (" + "; ".join(year_gaps[:2]) + ")")
+    if missing_locations:
+        coverage_gaps.append("locations without matching records (" + ", ".join(missing_locations[:2]) + ")")
+    if missing_groups:
+        coverage_gaps.append("groups without matching records (" + ", ".join(missing_groups[:2]) + ")")
+    if records_missing_values is not None and records_missing_values > 0:
+        coverage_gaps.append(f"{records_missing_values} records without numeric values")
+    if coverage_gaps and len(recommendations) < 3:
+        recommendations.append((
+            "Resolve the coverage gaps",
+            "Check reporting notes or coordinate with the data steward about " + "; ".join(coverage_gaps) + " before using these comparisons for planning.",
+        ))
+
+    if not recommendations:
+        recommendations.append((
+            "Validate before acting",
+            "This selection does not establish a recurring difference or consistent multi-year change; verify the estimate with a second source before basing follow-up plans on it.",
+        ))
+    return recommendations[:3]
+
+
+def render_public_health_insights(insights, ai_explanation):
+    st.markdown(f"**Key finding** — {insights['key']}")
+    st.markdown(f"**Pattern** — {insights['pattern']}")
+    st.markdown(f"**Public health relevance** — {insights['relevance']}")
+    st.caption(f"**Data limitation** — {insights['limitation']}")
+    with st.expander("View the original AI-generated explanation"):
+        explanation = str(ai_explanation or "").strip()
+        if explanation:
+            st.markdown(explanation)
+        else:
+            st.info("The API did not return an AI-generated explanation.")
+
+
 
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
@@ -144,9 +322,11 @@ div[data-testid="stVerticalBlockBorderWrapper"]{border-color:#29465d!important;b
 div[data-testid="stAlert"]{background:#132a3d!important;border:1px solid #355a77!important;color:#e2eef6!important;border-radius:10px}
 div[data-testid="stAlert"] p{color:#e2eef6!important}
 [data-testid="stPlotlyChart"]{padding:8px;border:1px solid rgba(102,156,195,.24);border-radius:14px;background:rgba(17,30,43,.72)}
-button[data-baseweb="tab"]{color:#a9c2d4!important;border-bottom:2px solid transparent!important;transition:color .16s ease,border-color .16s ease,background .16s ease}
-button[data-baseweb="tab"]:hover{color:#e7f4fc!important;background:rgba(70,125,164,.12)!important}
-button[data-baseweb="tab"][aria-selected="true"]{color:#e8f5fd!important;border-bottom-color:#78acd4!important}
+div[role="radiogroup"] label{color:#c9ddeb!important}
+div[role="radiogroup"] label:hover{color:#fff!important}
+div[role="radiogroup"] [data-testid="stMarkdownContainer"] p{margin-bottom:0}
+div[data-testid="stSelectbox"]{transition:filter .15s ease}
+div[data-testid="stSelectbox"]:hover{filter:brightness(1.08)}
 
 div[data-testid="stMarkdownContainer"] ul{padding-left:1.35rem}
 div[data-testid="stMarkdownContainer"] li{padding:.16rem 0;line-height:1.6}
@@ -244,8 +424,10 @@ if "mindgap_result" in st.session_state:
     result_compare = saved["compare"]
     result_question = payload["question"]
     result_unit = payload["data_unit"]
+    scope_id = str(abs(hash(json.dumps(payload, sort_keys=True))))
     if current_payload != payload or compare != result_compare:
         st.info("Showing the last generated results. Select “Explore selected data” to update them for the current filters.")
+
     d = pd.DataFrame((answer.get("analysis") or {}).get("summary_by_location_and_year") or [])
     if not d.empty:
         d["Compare"] = (
@@ -268,283 +450,231 @@ if "mindgap_result" in st.session_state:
     records_with_values = coverage.get("records_with_numeric_values", retrieval.get("rows_with_values"))
     records_missing_values = coverage.get("records_missing_numeric_values", retrieval.get("rows_missing_values"))
 
-    overview_tab, trends_tab, populations_tab, insights_tab = st.tabs(
-        ["Overview", "Trends", "Populations", "Insights"]
+    st.markdown("## Explore your results")
+    st.caption(
+        f"{result_question} · {payload['start_year']}–{payload['end_year']} · "
+        f"{', '.join(payload['locations'])} · {', '.join(payload['demographic_groups'])}"
     )
 
-    with overview_tab:
-        if d.empty:
-            if retrieval.get("matching_rows", 0):
-                st.warning("Matching CDC records were found, but none contain numeric values to graph.")
-            else:
-                st.warning("No CDC rows match these filters. Try a different year, location, or population.")
+    insights = build_public_health_insights(
+        d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
+    )
+    recommendations = build_recommended_next_steps(
+        d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
+    )
+
+    if d.empty:
+        if retrieval.get("matching_rows", 0):
+            st.warning("Matching CDC records were found, but none contain numeric values to graph.")
         else:
-            st.markdown("### Comparison at a glance")
-            x_axis = "Compare" if result_compare == "Year" else "Year"
-            color = None if result_compare == "Year" else "Compare"
-            overview_fig = px.bar(
-                d, x=x_axis, y="Value", color=color,
+            st.warning("No CDC rows match these filters. Try a different year, location, or population.")
+    else:
+        available_years = sorted(pd.to_numeric(d["Year"], errors="coerce").dropna().astype(int).unique())
+        chart_modes = ["Trend over time", "Compare within one year"] if len(available_years) > 1 else ["Compare within one year"]
+        control_columns = st.columns([1.2, 1])
+        with control_columns[0]:
+            chart_mode = st.radio(
+                "Choose a view",
+                chart_modes,
+                horizontal=True,
+                key=f"chart_mode_{scope_id}",
+                help="Switch between the observed time series and a same-year comparison.",
+            )
+        snapshot_year = None
+        if chart_mode == "Compare within one year":
+            with control_columns[1]:
+                snapshot_year = st.selectbox(
+                    "Year to compare",
+                    available_years,
+                    index=len(available_years) - 1,
+                    key=f"snapshot_year_{scope_id}",
+                )
+            chart_data = d[pd.to_numeric(d["Year"], errors="coerce").astype(int) == int(snapshot_year)].copy()
+        else:
+            chart_data = d.copy()
+
+        point_labels = ["Choose an estimate to inspect"]
+        point_rows = {}
+        for row_index, row in chart_data.sort_values(["Year", "Compare"]).iterrows():
+            unit_mark = "days" if result_unit == "Number" else "%"
+            label = (
+                f"{int(row['Year'])} · {row['LocationDesc']} · "
+                f"{row['StratificationCategory1']}: {row['Stratification1']} · "
+                f"{float(row['Value']):.1f} {unit_mark}"
+            )
+            if label in point_rows:
+                label += f" · {row['Compare']}"
+            point_labels.append(label)
+            point_rows[label] = row_index
+
+        inspect_key = f"inspect_point_{scope_id}_{chart_mode}_{snapshot_year or 'all'}"
+        selected_label = st.selectbox(
+            "Inspect a data point",
+            point_labels,
+            key=inspect_key,
+            help="Choose an estimate to highlight it in the chart and see its record count and nearby values.",
+        )
+        inspected = d.loc[point_rows[selected_label]] if selected_label in point_rows else None
+
+        if chart_mode == "Trend over time":
+            result_fig = px.line(
+                chart_data, x="Year", y="Value", color="Compare", markers=True,
+                hover_data=["Records", "LocationDesc", "StratificationCategory1", "Stratification1"],
                 color_discrete_sequence=["#5b9ac5", "#8ec5e8", "#3f7c9f", "#b6d8ee", "#6f9fbd", "#7894bc"],
-                barmode="group", text_auto=".1f", hover_data=["Records"],
-                title=f"{result_question} — compared by {result_compare}",
+                title=f"{result_question} · annual estimates",
             )
-            overview_fig.update_layout(
-                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(11,23,35,.72)",
-                font=dict(color="#d9e6f1", family="Inter, system-ui, sans-serif"),
-                xaxis_gridcolor="#24384a", yaxis_gridcolor="#24384a",
-                title_font_size=19, title_font_color="#d9eafa",
-                legend_title_text="Comparison group", legend=dict(bgcolor="rgba(0,0,0,0)"),
-                margin=dict(l=20, r=20, t=64, b=28),
-            )
-            overview_fig.update_traces(
-                textposition="outside", cliponaxis=False, marker_line_width=1,
-                marker_line_color="rgba(225,240,250,.55)",
-            )
-            overview_fig.update_yaxes(title_text="Days" if result_unit == "Number" else "Percent (%)", rangemode="tozero", automargin=True)
-            overview_fig.update_xaxes(title_text="Year" if result_compare != "Year" else "Selected year", automargin=True)
-            st.plotly_chart(overview_fig, use_container_width=True, key="overview_comparison_chart")
-
-        st.markdown("### Public Health Insights")
-        render_summary(answer.get("explanation", "The agent returned data without a text explanation."))
-
-        st.markdown("### Data Coverage")
-        if missing_by_location:
-            coverage_columns = st.columns(min(3, len(missing_by_location)))
-            for i, location in enumerate(missing_by_location):
-                with coverage_columns[i % len(coverage_columns)]:
-                    st.markdown(f"**{location}**")
-                    missing_years = sorted(missing_by_location.get(location) or [])
-                    if missing_years:
-                        st.warning("Missing years: " + ", ".join(map(str, missing_years)))
-                    else:
-                        st.success("No missing years in the selected period.")
-                    observed_years = sorted(observed_by_location.get(location) or [])
-                    if observed_years:
-                        st.caption("Years with records: " + ", ".join(map(str, observed_years)))
         else:
-            st.info("The service did not return year-coverage details for this selection.")
-
-        if matching_records is not None:
-            coverage_columns = st.columns(3)
-            coverage_columns[0].metric("Matching CDC records", matching_records)
-            coverage_columns[1].metric("Records with numeric values", records_with_values if records_with_values is not None else "—")
-            coverage_columns[2].metric("Records missing numeric values", records_missing_values if records_missing_values is not None else "—")
-
-        if missing_locations:
-            st.warning("Selected locations with no matching records: " + ", ".join(missing_locations))
-        if missing_groups:
-            st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
-
-        observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
-        group_inventory = [
-            f"{category}: {', '.join(observed)}"
-            for category, observed in observed_groups.items() if observed
-        ]
-        if group_inventory:
-            st.caption(
-                "Groups observed in this selection: " + "; ".join(group_inventory)
-                + ". This inventory does not imply every group should have a record in every location or year."
+            result_fig = px.bar(
+                chart_data, x="Compare", y="Value", color="Compare",
+                barmode="group", text_auto=".1f",
+                hover_data=["Records", "LocationDesc", "StratificationCategory1", "Stratification1"],
+                color_discrete_sequence=["#5b9ac5", "#8ec5e8", "#3f7c9f", "#b6d8ee", "#6f9fbd", "#7894bc"],
+                title=f"{result_question} · {snapshot_year} estimates",
             )
+            result_fig.update_traces(textposition="outside", cliponaxis=False)
 
-        st.markdown("### Recommended Next Steps")
-        recommendations = []
-        value_unit = "days" if result_unit == "Number" else "percentage points"
-        if not d.empty and result_compare != "Year" and d["Compare"].nunique() > 1:
-            series_years = [set(group["Year"].astype(int)) for _, group in d.groupby("Compare", sort=False)]
-            shared_years = set.intersection(*series_years) if series_years else set()
-            if shared_years:
-                shared_year = max(shared_years)
-                matched = d[d["Year"].astype(int) == shared_year]
-                high = matched.loc[matched["Value"].idxmax()]
-                low = matched.loc[matched["Value"].idxmin()]
-                gap = float(high["Value"]) - float(low["Value"])
-                if gap > 0.05:
-                    recommendations.append((
-                        "Check the selected group difference",
-                        f"In {shared_year}, {high['Compare']} was {gap:.1f} {value_unit} higher than {low['Compare']}; compare them across other shared years and locations to see whether the gap persists.",
-                    ))
-            else:
-                recommendations.append((
-                    "Align the comparison years",
-                    "The selected groups have no year with numeric estimates for every series; focus on overlapping years before interpreting a difference.",
-                ))
-
-        if not d.empty:
-            trends = []
-            for (location, category, group_name), series in d.groupby(
-                ["LocationDesc", "StratificationCategory1", "Stratification1"], sort=False
-            ):
-                series = series.sort_values("Year")
-                if len(series) < 2:
-                    continue
-                first, last = series.iloc[0], series.iloc[-1]
-                change = float(last["Value"]) - float(first["Value"])
-                if abs(change) > 0.05:
-                    direction = "rose" if change > 0 else "fell"
-                    trends.append((
-                        abs(change),
-                        f"{category} {group_name} in {location}: {direction} {abs(change):.1f} {value_unit} from {int(first['Year'])} to {int(last['Year'])}; check later CDC years and another selected population or location to assess whether it continues.",
-                    ))
-            if trends:
-                trends.sort(reverse=True)
-                trends_sentence = trends[0][1]
-                recommendations.append(("Monitor the observed change", trends_sentence))
-
-        coverage_gaps = []
-        year_gaps = [
-            f"{location}: {', '.join(map(str, years_missing))}"
-            for location, years_missing in missing_by_location.items() if years_missing
-        ]
-        if year_gaps:
-            coverage_gaps.append("missing years " + "; ".join(year_gaps[:2]))
-        if missing_locations:
-            coverage_gaps.append("locations without matches: " + ", ".join(missing_locations[:2]))
-        if missing_groups:
-            coverage_gaps.append("groups without matches: " + ", ".join(missing_groups[:2]))
-        if records_missing_values:
-            coverage_gaps.append(f"{records_missing_values} records without numeric estimates")
-        if coverage_gaps:
-            recommendations.append((
-                "Investigate the coverage gaps",
-                "This selection has " + "; ".join(coverage_gaps) + "; check reporting coverage before interpreting group differences because missing values are not zero.",
-            ))
-        if not recommendations:
-            recommendations.append((
-                "Build a stronger comparison",
-                "No matched group difference or multi-year change is established for this selection; add available years or populations before drawing conclusions.",
-            ))
-
-        for title, sentence in recommendations[:4]:
-            st.markdown(f"- **{title}:** {sentence}")
-
-        if run_summary_check:
-            checks = score_benchmark_summary(payload, answer, answer.get("explanation", ""))
-            passed = sum(item["pass"] for item in checks)
-            st.markdown("### Benchmarking check")
-            st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
-            with st.expander("Review all 20 questions"):
-                review = pd.DataFrame(checks)[["id", "question", "pass", "agent_answer", "expected_answer", "scoring_rule", "why"]].copy()
-                review["expected_answer"] = review["expected_answer"].map(lambda value: json.dumps(value, ensure_ascii=False))
-                st.dataframe(review, use_container_width=True, hide_index=True)
-
-        st.markdown("### Historical trend")
-        if d.empty:
-            st.info("A linear trend is unavailable because no numeric annual values were returned.")
-        else:
-            slopes = {}
-            for name, group in d.groupby("Compare"):
-                if group["Year"].nunique() > 1:
-                    slopes[str(name)] = LinearRegression().fit(group[["Year"]], group["Value"]).coef_[0]
-            if slopes:
-                slope_columns = st.columns(min(3, len(slopes)))
-                slope_unit = "days per year" if result_unit == "Number" else "percentage points per year"
-                for i, (name, slope) in enumerate(slopes.items()):
-                    with slope_columns[i % len(slope_columns)]:
-                        st.markdown(f"**{name}**")
-                        st.metric("Fitted slope", f"{slope:+.2f} {slope_unit}",
-                                  "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat")
-            else:
-                st.info("A linear trend needs observed values from more than one year.")
-
-    with trends_tab:
-        st.markdown("### Explore changes over time")
-        if d.empty:
-            st.info("No numeric annual values are available for a trend view.")
-        elif d["Year"].nunique() < 2:
-            st.info("This result contains one observed year. Choose a wider year range to explore trends.")
-        else:
-            trend_series = sorted(d["Compare"].dropna().astype(str).unique())
-            selected_series = st.multiselect(
-                "Focus trend lines", trend_series, default=trend_series,
-                help="Choose which retrieved comparison series to display.",
+        if inspected is not None:
+            inspected_x = int(inspected["Year"]) if chart_mode == "Trend over time" else str(inspected["Compare"])
+            result_fig.add_scatter(
+                x=[inspected_x], y=[float(inspected["Value"])], mode="markers",
+                marker=dict(size=15, color="#e7f4fc", line=dict(color="#4e9bc7", width=4)),
+                name="Inspected estimate", hovertemplate="Selected estimate: %{y:.1f}<extra></extra>",
             )
-            trend_data = d[d["Compare"].astype(str).isin(selected_series)]
-            if trend_data.empty:
-                st.info("Select at least one series to show its trend.")
+        result_fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(11,23,35,.72)",
+            font=dict(color="#d9e6f1", family="Inter, system-ui, sans-serif"),
+            xaxis_gridcolor="#24384a", yaxis_gridcolor="#24384a",
+            title_font_size=19, title_font_color="#d9eafa",
+            legend_title_text="Comparison group", legend=dict(bgcolor="rgba(0,0,0,0)"),
+            margin=dict(l=20, r=20, t=58, b=25),
+        )
+        result_fig.update_yaxes(
+            title_text="Days" if result_unit == "Number" else "Percent (%)",
+            rangemode="tozero" if chart_mode == "Compare within one year" else None,
+            automargin=True,
+        )
+        result_fig.update_xaxes(
+            title_text="Year" if chart_mode == "Trend over time" else "Selected series",
+            dtick=1 if chart_mode == "Trend over time" else None,
+            automargin=True,
+        )
+
+        chart_column, detail_column = st.columns([1.8, 1])
+        with chart_column:
+            st.plotly_chart(result_fig, use_container_width=True, key=f"result_chart_{scope_id}_{chart_mode}_{snapshot_year or 'all'}")
+        with detail_column:
+            st.markdown("#### Point detail")
+            if inspected is None:
+                st.caption("Choose a plotted estimate above to reveal its exact value and context.")
             else:
-                trend_fig = px.line(
-                    trend_data, x="Year", y="Value", color="Compare", markers=True,
-                    hover_data=["Records", "LocationDesc", "Stratification1"],
-                    color_discrete_sequence=["#5b9ac5", "#8ec5e8", "#3f7c9f", "#b6d8ee", "#6f9fbd", "#7894bc"],
-                    title=f"{result_question} · observed values by year",
+                value_text = format_value(inspected["Value"], result_unit)
+                st.markdown(
+                    f"**{int(inspected['Year'])} · {inspected['LocationDesc']}**  \\n"
+                    f"{inspected['StratificationCategory1']}: {inspected['Stratification1']}"
                 )
-                trend_fig.update_layout(
-                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(11,23,35,.72)",
-                    font=dict(color="#d9e6f1", family="Inter, system-ui, sans-serif"),
-                    xaxis_gridcolor="#24384a", yaxis_gridcolor="#24384a",
-                    legend_title_text="Comparison group", margin=dict(l=20, r=20, t=58, b=25),
-                )
-                trend_fig.update_yaxes(title_text="Days" if result_unit == "Number" else "Percent (%)", automargin=True)
-                trend_fig.update_xaxes(title_text="Year", dtick=1)
-                st.plotly_chart(trend_fig, use_container_width=True, key="trends_line_chart")
-        if not d.empty:
-            st.markdown("#### Linear regression")
-            trend_slopes = {
-                str(name): LinearRegression().fit(group[["Year"]], group["Value"]).coef_[0]
-                for name, group in d.groupby("Compare")
-                if group["Year"].nunique() > 1
-            }
-            if trend_slopes:
-                slope_unit = "days per year" if result_unit == "Number" else "percentage points per year"
-                slope_columns = st.columns(min(3, len(trend_slopes)))
-                for index, (name, slope) in enumerate(trend_slopes.items()):
-                    with slope_columns[index % len(slope_columns)]:
-                        st.metric(
-                            name, f"{slope:+.2f} {slope_unit}",
-                            "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat",
-                        )
-            else:
-                st.info("A fitted trend needs observations from more than one year.")
-        st.caption("Regression describes historical change; it does not predict future outcomes.")
+                st.metric("Observed estimate", value_text)
+                record_count = inspected.get("Records")
+                if pd.notna(record_count):
+                    st.caption(f"{int(record_count):,} CDC records contributed to this annual estimate.")
+                previous = d[
+                    (d["Compare"].astype(str) == str(inspected["Compare"]))
+                    & (pd.to_numeric(d["Year"], errors="coerce") < int(inspected["Year"]))
+                ].sort_values("Year")
+                if not previous.empty:
+                    prior = previous.iloc[-1]
+                    change = float(inspected["Value"]) - float(prior["Value"])
+                    change_unit = "days" if result_unit == "Number" else "percentage points"
+                    direction = "higher" if change > 0 else "lower" if change < 0 else "unchanged"
+                    st.caption(
+                        f"{abs(change):.1f} {change_unit} {direction} than the previous observed estimate "
+                        f"({int(prior['Year'])}); this is an observed difference, not a cause."
+                    )
+                same_year = d[pd.to_numeric(d["Year"], errors="coerce").astype(int) == int(inspected["Year"])]
+                alternatives = same_year[same_year.index != inspected.name]
+                if not alternatives.empty:
+                    alternative = alternatives.loc[
+                        (alternatives["Value"].astype(float) - float(inspected["Value"])).abs().idxmin()
+                    ]
+                    gap = float(inspected["Value"]) - float(alternative["Value"])
+                    gap_unit = "days" if result_unit == "Number" else "percentage points"
+                    st.caption(
+                        f"Closest selected series: {alternative['Compare']} at {format_value(alternative['Value'], result_unit)} "
+                        f"({abs(gap):.1f} {gap_unit} {'higher' if gap < 0 else 'lower'})."
+                    )
 
-    with populations_tab:
-        st.markdown("### Focus on demographic groups")
-        if d.empty:
-            st.info("No numeric estimates are available to compare populations.")
-        else:
-            available_groups = sorted(d["Stratification1"].dropna().astype(str).unique())
-            available_locations = sorted(d["LocationDesc"].dropna().astype(str).unique())
-            focus_groups = st.multiselect(
-                "Show population groups", available_groups, default=available_groups,
-                help="Filter the chart to groups already included in this result.",
-            )
-            focus_location = st.selectbox(
-                "Focus location", available_locations,
-                help="Choose a location from the retrieved data; this does not request new data.",
-            )
-            population_data = d[
-                d["Stratification1"].astype(str).isin(focus_groups)
-                & d["LocationDesc"].astype(str).eq(focus_location)
-            ]
-            if population_data.empty:
-                st.info("Choose at least one available population group.")
-            else:
-                pop_fig = px.bar(
-                    population_data, x="Year", y="Value", color="Stratification1",
-                    barmode="group", text_auto=".1f", hover_data=["Records"],
-                    color_discrete_sequence=["#5b9ac5", "#8ec5e8", "#3f7c9f", "#b6d8ee", "#6f9fbd", "#7894bc"],
-                    title=f"{result_question} · {focus_location}",
-                )
-                pop_fig.update_layout(
-                    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(11,23,35,.72)",
-                    font=dict(color="#d9e6f1", family="Inter, system-ui, sans-serif"),
-                    xaxis_gridcolor="#24384a", yaxis_gridcolor="#24384a",
-                    legend_title_text="Population group", margin=dict(l=20, r=20, t=58, b=25),
-                )
-                pop_fig.update_yaxes(title_text="Days" if result_unit == "Number" else "Percent (%)", rangemode="tozero", automargin=True)
-                pop_fig.update_xaxes(title_text="Year", dtick=1)
-                st.plotly_chart(pop_fig, use_container_width=True, key="population_focus_chart")
-            if len(available_groups) < 2:
-                st.caption("Only one demographic group is present in this result. Add more groups in the filters to compare populations.")
+    st.markdown("### Public Health Insights")
+    render_public_health_insights(insights, answer.get("explanation", ""))
 
-    with insights_tab:
-        st.markdown("### Public Health Insights")
-        render_summary(answer.get("explanation", "The agent returned data without a text explanation."))
-        st.markdown("### Data context")
-        if coverage_gaps:
-            st.caption("Coverage findings: " + "; ".join(coverage_gaps) + ".")
+    st.markdown("### Data Coverage")
+    if missing_by_location:
+        coverage_rows = []
+        for location, years_present in observed_by_location.items():
+            coverage_rows.append({
+                "Location": location,
+                "Observed years": ", ".join(map(str, sorted(years_present or []))) or "—",
+                "Missing years": ", ".join(map(str, sorted(missing_by_location.get(location) or []))) or "None in selected range",
+            })
+        st.dataframe(pd.DataFrame(coverage_rows), use_container_width=True, hide_index=True)
+    else:
+        st.info("The service did not return year-level coverage details for this selection.")
+
+    if matching_records is not None:
+        coverage_columns = st.columns(3)
+        coverage_columns[0].metric("Matching CDC records", matching_records)
+        coverage_columns[1].metric("Records with numeric values", records_with_values if records_with_values is not None else "—")
+        coverage_columns[2].metric("Records missing numeric values", records_missing_values if records_missing_values is not None else "—")
+
+    if missing_locations:
+        st.warning("Selected locations with no matching records: " + ", ".join(missing_locations))
+    if missing_groups:
+        st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
+
+    observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
+    group_inventory = [
+        f"{category}: {', '.join(observed)}"
+        for category, observed in observed_groups.items() if observed
+    ]
+    if group_inventory:
+        st.caption(
+            "Observed demographic groups: " + "; ".join(group_inventory)
+            + ". This list does not imply every group should have a record in every location or year."
+        )
+
+    st.markdown("### Recommended Next Steps")
+    for title, sentence in recommendations:
+        st.markdown(f"- **{title}:** {sentence}")
+
+    if run_summary_check:
+        checks = score_benchmark_summary(payload, answer, answer.get("explanation", ""))
+        passed = sum(item["pass"] for item in checks)
+        st.markdown("### Benchmarking check")
+        st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
+        with st.expander("Review all 20 questions"):
+            review = pd.DataFrame(checks)[["id", "question", "pass", "agent_answer", "expected_answer", "scoring_rule", "why"]].copy()
+            review["expected_answer"] = review["expected_answer"].map(lambda value: json.dumps(value, ensure_ascii=False))
+            st.dataframe(review, use_container_width=True, hide_index=True)
+
+    st.markdown("### Historical trend")
+    if d.empty:
+        st.info("A linear trend is unavailable because no numeric annual values were returned.")
+    else:
+        slopes = {}
+        for name, group in d.groupby("Compare"):
+            if group["Year"].nunique() > 1:
+                slopes[str(name)] = LinearRegression().fit(group[["Year"]], group["Value"]).coef_[0]
+        if slopes:
+            slope_unit = "days per year" if result_unit == "Number" else "percentage points per year"
+            slope_table = pd.DataFrame([
+                {
+                    "Series": name,
+                    "Fitted slope": f"{slope:+.2f} {slope_unit}",
+                    "Direction": "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat",
+                }
+                for name, slope in slopes.items()
+            ])
+            st.dataframe(slope_table, use_container_width=True, hide_index=True)
         else:
-            st.caption("Review the Data Coverage section in Overview for the observed record counts, years, and selected groups.")
+            st.info("A linear trend needs observed values from more than one year.")
 
 with st.expander("Limitations and methods"):
     st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
