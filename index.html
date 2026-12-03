@@ -31,7 +31,7 @@ body {
 }
 
 a {
-  color: var(--blue);
+  color: #165e91;
   text-underline-offset: 3px;
 }
 
@@ -61,11 +61,9 @@ nav a {
   text-decoration: none;
   border: 1px solid #93b6ce;
   border-radius: 999px;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease;
-  padding: 6px 12px;
+  padding: 5px 11px;
   font-size: 14px;
 }
-nav a:hover { background: #ffffff20; border-color: #d2e3ef; transform: translateY(-1px); }
 
 .hero {
   max-width: 1080px;
@@ -117,11 +115,9 @@ h3 {
   text-decoration: none;
   font-weight: 750;
   border-radius: 9px;
-  padding: 10px 16px;
+  padding: 10px 15px;
   margin: 8px 8px 0 0;
-  transition: transform .18s ease, box-shadow .18s ease;
 }
-.button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px #1d486220; }
 
 main, footer {
   max-width: 1080px;
@@ -157,7 +153,6 @@ section {
 }
 
 .card, .scorecard {
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
@@ -183,12 +178,8 @@ section {
   background: linear-gradient(150deg, #eef6fb, #e2eff8);
   border: 1px solid #c6dce9;
   border-radius: 12px;
-  padding: 16px;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  padding: 15px;
 }
-.step:nth-child(3n+2) { background: linear-gradient(145deg, #f7fbfe, #eaf3f9); border-color: #c6dce9; }
-.step:nth-child(3n) { background: linear-gradient(145deg, #eff6fb, #e1edf6); border-color: #c6dce9; }
-.card:hover, .scorecard:hover, .step:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #1d48620b; border-color: #a8c7dc; }
 
 .step b, .step span { display: block; }
 
@@ -297,8 +288,6 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card, .scorecard, .step, .button, nav a { transition: none; }
-  .card, .scorecard, .step, .button, nav a { transition: none; }
 }
 </style>
 </head>
@@ -318,10 +307,10 @@ footer {
   </nav>
 
   <div class="hero">
-    <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC indicators</p>
+    <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Discover patterns. Understand disparities. Inform public health action.</p>\n    <p><strong>Explore how population-level mental-health indicators vary by year, place, and population.</strong></p>
-    <p>Mind the Gap is a public-health data exploration and insight tool using the CDC U.S. Chronic Disease Indicators. Compare selected locations and populations, explore trends, and notice where data gaps limit interpretation.</p>
+    <p class="lead">Explore how population level mental health indicators vary by year, place, and population.</p>
+    <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
   </div>
 </header>
 
@@ -332,23 +321,26 @@ footer {
     <h2>A clearer view of mental health data</h2>
 
     <p class="intro">
-      CDC mental-health indicators vary across years, locations, and populations, and missing observations can limit comparisons. Mind the Gap brings these records into one public-health exploration tool so users can see where indicators differ, how patterns change over time, and which findings may warrant closer investigation.
+      The CDC Mental health data can be difficult to compare because information varies
+      across years, locations, and populations, and some groups have missing data.
+      Mind the Gap brings CDC data into one interactive application where users
+      can explore trends, compare groups, and identify gaps in available information.
     </p>
 
     <div class="grid">
       <div class="card">
-        <h3>What you can explore</h3>
-        <p>Compare CDC mental-health indicators across selected locations, years, and demographic populations. Review trends, data coverage, and an evidence-based summary.</p>
+        <h3>What it does?</h3>
+        <p>Allows users to filter CDC mental-health data, compare results, view trends, identify limiations and get a short summary.</p>
       </div>
 
       <div class="card">
         <h3>Who it's for?</h3>
-        <p>Public health professionals, healthcare organizations, and anyone interested in population-level mental-health trends.</p>
+        <p>Public health professionals, researchers, and healthcare organizations exploring population-level mental-health trends.</p>
       </div>
 
       <div class="card">
-        <h3>End goal</h3>
-        <p>Make disparities and data limitations easier to understand, and help users identify questions for future public-health research.</p>
+        <h3>Purpose</h3>
+        <p>Make it easier to understand mental health data and identify differences or gaps that may need further research.</p>
       </div>
     </div>
 
@@ -374,7 +366,7 @@ footer {
         <h3>Dataset</h3>
         <ul>
           <li>Mental Health Filtered: 21,883 rows, 24 columns</li>
-          <li>Five mental-health questions</li>
+          <li>Five mental health related questions</li>
           <li>Dataset goes from years 2019-2023</li>
           <li>Includes percentages and days values</li>
         </ul>
@@ -387,7 +379,7 @@ footer {
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions use different units and estimate types, so the application keeps them separate and offers comparison filters that match the selected measure.</p>
+        <p>Questions can use different units and estimate types, so the application keeps those measures separate. Additionally, any comparison edits to only have filtering options that match that filter.</p>
       </div>
     </div>
   </section>
@@ -398,7 +390,7 @@ footer {
 
     
 <p class="intro">
-  Users choose filters in the Streamlit application. The existing AI agent retrieves matching CDC records, checks data quality and coverage with its three Python tools, and analyzes the selected data. A separate API request generates the summary, while scikit-learn fits historical trends. The application brings these outputs together so users can compare populations, notice data limitations, and identify questions for further public-health investigation.
+  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and an summary to help users compare categories and understand changes over time.
 </p>
 
 
@@ -420,7 +412,7 @@ footer {
     <b>2 · Web Interface</b>
     <span>
       The Streamlit interface collects user selections
-      and sends the selected filters to the data service.
+      and sends the requested filters to the Python.
     </span>
   </div>
 
@@ -437,7 +429,7 @@ footer {
     <b>4 · LLM Summary</b>
     <span>
       A separate API request uses the analyzed results
-      to generate an explanation of the selected mental-health indicators.
+      to generate a explanation of the selected mental health indicators.
     </span>
   </div>
 
@@ -530,7 +522,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the AI Agent summary explains findings from the selected CDC filters. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
   </p>
 <div class="stats">
     <div class="scorecard">

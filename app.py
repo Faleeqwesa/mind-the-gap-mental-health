@@ -73,8 +73,10 @@ def render_summary(explanation):
     for heading, items in sections.items():
         if not items:
             continue
-        st.markdown(f"**{heading}**")
-        st.markdown("\n".join(f"- {item}" for item in items))
+        with st.container(border=True):
+            icon = {"Key Finding": "◆", "Patterns and Trends": "↗", "Why It Matters": "◎", "Data Limitations": "◷"}[heading]
+            st.markdown(f"#### {icon} {heading}")
+            st.markdown("\n".join(f"- {item}" for item in items))
 
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
@@ -83,9 +85,14 @@ st.markdown("""
   <span class="mtg-eyebrow">CDC mental-health indicators · 2019–2023</span>
   <h1>Mind the Gap</h1>
   <p class="mtg-lead">Discover patterns. Understand disparities. Inform public health action.</p>
-  <p>Explore how population-level mental-health indicators vary by year, place, and population.</p>
-  <p>Explore the CDC U.S. Chronic Disease Indicators by place, year, and population. Compare selected measures, spot patterns and data gaps, and identify findings worth further investigation.</p>
+  <p>Explore CDC mental-health indicators across years, locations, and populations. Find patterns, understand where comparisons are limited, and identify questions for further public-health research.</p>
   <div class="mtg-note">A public-health data exploration tool. These population estimates support inquiry; they are not individual assessments or proof of cause.</div>
+  <div class="mtg-journey" aria-label="Discovery process">
+    <div><span>01</span><b>Explore</b><small>Choose a CDC measure</small></div>
+    <div><span>02</span><b>Discover</b><small>Compare observed results</small></div>
+    <div><span>03</span><b>Understand</b><small>Read patterns and limitations</small></div>
+    <div><span>04</span><b>Investigate</b><small>Choose what to examine next</small></div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -102,7 +109,7 @@ except Exception as e:
     st.stop()
 
 st.subheader("1 · Choose an indicator")
-st.caption("Start with a question, then choose a location or population to compare. The filters only show measures that fit your selection.")
+st.caption("Start with a measure, then build a comparison. Available filters adapt to the CDC records for your selection.")
 question_column, estimate_column = st.columns([1.6, 1])
 with question_column:
     q = st.selectbox("CDC question", o["questions"])
@@ -129,6 +136,14 @@ p,label,[data-testid="stWidgetLabel"] p{color:#d6e3ee;line-height:1.6}
 .mtg-hero h1{margin:.5rem 0 .8rem;color:#fff}
 .mtg-lead{max-width:820px;font-size:clamp(1.2rem,2.5vw,1.65rem);line-height:1.35;color:#e4eff7}
 .mtg-note{margin-top:18px;padding:12px 15px;border-left:3px solid #72a9d0;border-radius:4px;background:rgba(63,119,158,.16);color:#d7e8f4;font-size:.92rem}
+.mtg-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.mtg-journey>div{display:grid;grid-template-columns:34px 1fr;column-gap:9px;align-items:center;padding:12px;border:1px solid rgba(154,194,222,.26);border-radius:13px;background:rgba(9,23,35,.34);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.mtg-journey>div:hover{transform:translateY(-2px);border-color:#78acd4;background:rgba(52,103,142,.30)}
+.mtg-journey span{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#4c8bb6,#265d84);color:#fff;font-size:.78rem;font-weight:800}
+.mtg-journey b{color:#edf7fd;font-size:.9rem}
+.mtg-journey small{color:#a9c2d4;font-size:.72rem;line-height:1.35}
+@media(max-width:700px){.mtg-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.mtg-journey{grid-template-columns:1fr}}
 div[data-baseweb="select"]>div,div[data-baseweb="input"]>div{background:#111e2b!important;border-color:#35536c!important;color:#e4eef6!important;border-radius:10px}
 div[data-baseweb="select"]>div:hover,div[data-baseweb="input"]>div:hover{border-color:#78acd4!important}
 [data-baseweb="tag"],[data-baseweb="tag"]>span{background:#254b6b!important;color:#e5f1fa!important;border-radius:7px}
@@ -167,7 +182,7 @@ y0, y1 = min(o["years"]), max(o["years"])
 years = st.slider("Year range", y0, y1, (y0, y1), help="Choose the period for the selected CDC indicator.")
 
 st.subheader("2 · Choose a comparison")
-st.caption("Ideas to explore: How do indicators differ across locations? Which selected populations changed over time? Where do missing observations limit a comparison?")
+st.caption("Try a discovery question: Does this indicator change over time? Do selected populations differ? Where does missing coverage limit a fair comparison?")
 cats = [c for c in o["demographic_categories"] if c != "Overall"]
 compare_options = ["Location"] + cats
 if years[0] == years[1]:
@@ -248,6 +263,7 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
 
             with st.container(border=True):
                 st.markdown("### 2 · Public Health Insights")
+                st.caption("Review the explanation alongside the chart and coverage details.")
                 render_summary(answer.get("explanation", "The agent returned data without a text explanation."))
 
             st.markdown("### 3. Data coverage")
@@ -333,7 +349,9 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                     st.info("A linear trend needs observed values from more than one year.")
 
             st.markdown("### 5 · Recommended Areas for Further Investigation")
-            next_steps = []
+            recommendations = []
+            value_unit = "days" if u == "Number" else "percentage points"
+
             if not d.empty and compare != "Year" and d["Compare"].nunique() > 1:
                 years_by_series = [
                     set(group["Year"].astype(int))
@@ -343,53 +361,100 @@ if st.button("Explore selected data", type="primary", use_container_width=True):
                 if shared_years:
                     shared_year = max(shared_years)
                     matched = d[d["Year"].astype(int) == shared_year]
-                    target = matched.loc[matched["Value"].idxmax()]
-                    value_unit = "%" if u == "%" else ("days" if "day" in q.lower() else u.lower())
-                    target_group = f'{target["StratificationCategory1"]}: {target["Stratification1"]}'
-                    next_steps.append(
-                        f'Compare {target_group} in {target["LocationDesc"]} with the other selected groups in {shared_year} ({target["Value"]:.1f} {value_unit} was the highest observed value). Check additional years and local evidence to see whether this difference persists before deciding what further research or support may be useful.'
-                    )
+                    high = matched.loc[matched["Value"].idxmax()]
+                    low = matched.loc[matched["Value"].idxmin()]
+                    gap = float(high["Value"]) - float(low["Value"])
+                    high_label = str(high["Compare"])
+                    low_label = str(low["Compare"])
+                    if gap > 0.05:
+                        recommendations.append({
+                            "title": "Follow up on the observed difference",
+                            "finding": f"In {shared_year}, {high_label} was {float(high['Value']):.1f} and {low_label} was {float(low['Value']):.1f}, a difference of {gap:.1f} {value_unit}.",
+                            "why": "This is a difference in the selected population-level estimates; it may warrant closer monitoring, but it does not explain its cause.",
+                            "action": "Compare these same groups in other shared years and locations, then review relevant local data before drawing conclusions.",
+                        })
+                    else:
+                        recommendations.append({
+                            "title": "Check whether this similarity holds",
+                            "finding": f"The selected comparison groups were within {gap:.1f} {value_unit} of one another in the latest shared year ({shared_year}).",
+                            "why": "A close result in one year does not show whether the groups have followed similar patterns over time.",
+                            "action": "Review earlier shared years and additional locations or populations available for this indicator.",
+                        })
                 else:
-                    next_steps.append(
-                        "The selected comparison series have no shared year with numeric estimates. First gather aligned observations; without them, a direct difference cannot be established."
-                    )
+                    recommendations.append({
+                        "title": "Align the comparison period",
+                        "finding": "The selected comparison series have no year with numeric estimates for every series.",
+                        "why": "Without a shared period, a direct difference between these selected groups cannot be established.",
+                        "action": "Use a year range where the groups overlap, or identify the missing observations before interpreting differences.",
+                    })
 
             if not d.empty:
-                rising_groups = []
+                trend_findings = []
                 for (location, category, group_name), series in d.groupby(
                     ["LocationDesc", "StratificationCategory1", "Stratification1"],
                     sort=False,
                 ):
                     series = series.sort_values("Year")
-                    if len(series) > 1 and float(series.iloc[-1]["Value"]) > float(series.iloc[0]["Value"]):
-                        rising_groups.append(f"{category}: {group_name} in {location}")
-                if rising_groups:
-                    next_steps.append(
-                        "Check whether the observed increase for "
-                        + "; ".join(rising_groups[:3])
-                        + " continues in later years and whether it appears in other selected groups or locations. This pattern alone does not establish a cause."
-                    )
+                    if len(series) < 2:
+                        continue
+                    first = series.iloc[0]
+                    last = series.iloc[-1]
+                    change = float(last["Value"]) - float(first["Value"])
+                    if abs(change) > 0.05:
+                        direction = "increased" if change > 0 else "decreased"
+                        trend_findings.append((
+                            abs(change),
+                            f"{category}: {group_name} in {location} {direction} from {float(first['Value']):.1f} in {int(first['Year'])} to {float(last['Value']):.1f} in {int(last['Year'])} ({abs(change):.1f} {value_unit}).",
+                        ))
+                if trend_findings:
+                    trend_findings.sort(reverse=True)
+                    trend_text = " ".join(item[1] for item in trend_findings[:2])
+                    recommendations.append({
+                        "title": "Monitor the observed change",
+                        "finding": trend_text,
+                        "why": "Endpoint estimates describe what changed between observed years; they do not establish a cause or predict what happens next.",
+                        "action": "Check later CDC releases and compare the same indicator across another selected group or location to see whether this change continues or is concentrated.",
+                    })
 
             coverage_gaps = []
-            if any(quality.get("missing_years_by_location", {}).values()):
-                coverage_gaps.append("missing years")
+            missing_by_location = quality.get("missing_years_by_location", {}) or {}
+            year_gaps = [
+                f"{location} ({', '.join(map(str, years_missing))})"
+                for location, years_missing in missing_by_location.items()
+                if years_missing
+            ]
+            if year_gaps:
+                coverage_gaps.append("missing years: " + "; ".join(year_gaps[:3]))
             if missing_locations:
-                coverage_gaps.append("selected locations without matching records")
+                coverage_gaps.append("selected locations without matching records: " + ", ".join(missing_locations[:3]))
             if missing_groups:
-                coverage_gaps.append("selected groups without matching records")
+                coverage_gaps.append("selected groups without matching records: " + ", ".join(missing_groups[:3]))
             if records_missing_values:
-                coverage_gaps.append(f"{records_missing_values} records without numeric estimates")
+                coverage_gaps.append(f"{records_missing_values} matching records without numeric estimates")
+
             if coverage_gaps:
-                next_steps.append(
-                    "Investigate " + ", ".join(coverage_gaps)
-                    + " before interpreting the comparison. Comparable observations could clarify whether apparent differences reflect data coverage; missing values are not zero."
-                )
-            else:
-                next_steps.append(
-                    f"Compare the selected {', '.join(dcats)} group(s) with another available population or location to check whether the observed pattern is specific to this selection. Use local context before proposing further research or support."
-                )
-            st.caption("These recommendations support further inquiry using population-level estimates; they do not identify individual needs, establish causes, or determine interventions.")
-            st.markdown("\n".join(f"- {step}" for step in next_steps))
+                recommendations.append({
+                    "title": "Investigate the coverage gaps",
+                    "finding": "This selection has " + "; ".join(coverage_gaps) + ".",
+                    "why": "Missing observations limit which groups and years can be compared; they are not zero values and do not indicate low need.",
+                    "action": "Check source coverage or reporting notes for these specific gaps, and use matched observations only when assessing differences.",
+                })
+
+            if not recommendations:
+                recommendations.append({
+                    "title": "Build evidence before drawing a conclusion",
+                    "finding": "This selection does not establish a matched group difference or a multi-year change.",
+                    "why": "The available observations may be similar, limited to one period, or insufficient to support a stronger interpretation.",
+                    "action": "If more CDC years or populations are available for this measure, include them and check whether a consistent pattern appears.",
+                })
+
+            for index, recommendation in enumerate(recommendations[:3], start=1):
+                with st.container(border=True):
+                    st.markdown(f"#### {index:02d} · {recommendation['title']}")
+                    st.markdown(f"**What was identified:** {recommendation['finding']}")
+                    st.markdown(f"**Why it matters:** {recommendation['why']}")
+                    st.markdown(f"**What to investigate next:** {recommendation['action']}")
+            st.caption("These are research and planning prompts based on population-level estimates, not causal conclusions or intervention advice.")
 
         except Exception as e:
             st.error("The comparison request failed. The details below identify what needs fixing.")
