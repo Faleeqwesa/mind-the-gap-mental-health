@@ -330,7 +330,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>What it does?</h3>
-        <p>Allows users to filter the CDC mental health data, compare results, view trends, identify limiations and see an explanation of the selected data.</p>
+        <p>Allows users to filter the CDC mental health data, compare results, view trends, identify limitations and see an explanation of the selected data.</p>
       </div>
 
       <div class="card">
@@ -416,7 +416,7 @@ footer {
   <div class="step">
     <b>4 · Data Interpretation</b>
     <span>
-      Python uses the returned CDC estimates to explain what the data is showing in “What Does This Mean?” and give suggestions for what to look at next.
+      Python uses the returned CDC estimates to explain observed patterns in “What Does This Mean?” and generate recommended next steps.
     </span>
   </div>
 
@@ -443,7 +443,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API also generates an explanation of the selected CDC data, which I evaluate in the benchmark. The “What Does This Mean?” section in the application is generated separately with Python using the returned CDC estimates. It explains what the selected data is showing.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API also generates an explanation that I test in the benchmark. The “What Does This Mean?” section is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
@@ -503,7 +503,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I tested the API-generated explanation across 20 different filter scenarios. Each scenario was checked against 20 questions, for 400 checks total. The questions check whether the explanation includes the selected question, unit, estimate type, filters, years, record counts, missing data, annual values, and trends.
+    I tested the API explanation using 20 different filter scenarios. Each scenario was checked against 20 questions, for 400 checks total. The questions check if the explanation includes the selected question, unit, estimate type, filters, years, record counts, missing data, annual values, and trends.
   </p>
 <div class="stats">
     <div class="scorecard">
@@ -530,30 +530,30 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    Each check was marked pass or fail for every scenario. The AI Agent explanation passed 265 of 400 checks (66.25%). The filters-only baseline passed 180 of 400 checks (45%), receiving credit for information available from the selected filters but not details that require analyzing the CDC data.
+    I compared the explanation against the 20 questions for each scenario. Each check was marked pass or fail. The AI Agent summaries passed 265 of 400 checks (66.25%). The filters-only baseline passed 180 of 400 checks (45%). The baseline gets credit for information available from the selected filters, but not details that need the CDC data to be analyzed.
   </p>
   <p>
     The lowest-scoring scenario in the latest benchmark was A05, which passed 1 of 20 checks. It tested depression among Black, non-Hispanic adults in the United States from 2021–2023. This showed that the explanation still missed important details for at least one population-specific selection.
   </p>
   <p>
-    The Streamlit application also has an optional check that evaluates one generated explanation against the same 20 questions and displays the individual results. The full benchmark runs those checks across all 20 filter scenarios.
+    The Streamlit application also has an optional check that evaluates one explanation against the same 20 questions and shows which questions passed or failed. The full benchmark runs those checks across all 20 filter scenarios.
   </p>
-    
+
   <h3>Improvements made</h3>
   <ul>
     <li>Made the summaries clearer and easier to read. Turning it into the "What Does This Mean?" section.</li>
     <li>Expanded Data Coverage to show other missing data points, not just missing years. Including any missing CDC values compared to how many are recorded.</li>
   </ul>
-    <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
+  <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
+
   <h3>Next steps from the benchmark</h3>
   <ul>
-    <li>Review the failed checks in A05 to identify which population-specific details the explanation missed.</li>
-    <li>Use those failed checks to improve the explanation, then rerun the same 20 scenarios and compare the results with the current score and filters-only baseline.</li>
+    <li>Look at the failed checks in A05 to see which population-specific details the explanation missed.</li>
+    <li>Use those failed checks to improve the explanation, then run the same 20 scenarios again and compare the results with the current score and filters-only baseline.</li>
   </ul>
   <p class="small">
-    The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">benchmark documentation</a> explains the test design, scoring criteria, limitations, and reproduction steps. The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">20 test scenarios</a> are also available. The committed results file and chart are from an earlier November 22 run, so they do not match the 66.25% result shown here. The matching raw results from the latest run still need to be added to the repository.
+    The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">benchmark documentation</a> explains the test design, scoring criteria, limitations, and how to run it. The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">20 test scenarios</a> are also available. The results file and chart in the repository are from an earlier November 22 run, so they do not match the 66.25% result shown here. The matching results from the latest run still need to be added to the repository.
   </p>
-
 </section>
 
   <section id="walkthrough">
@@ -583,7 +583,7 @@ footer {
     <ul>
       <li>Data availability varies by question, location, year, and categories</li>
       <li>These are population level estimates, not information about an individual's mental health.</li>
-      <li>Linear regression describes historical data; it does not perdict the future.</li>
+      <li>Linear regression describes historical data; it does not predict the future.</li>
       <li>The explanations can leave out details, so users should review the data alongside the explanations.</li>
     </ul>
 
@@ -604,7 +604,7 @@ footer {
     <div class="callout">
       <strong>Feedback from December 2:</strong>
       The feedback I received was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job at explaining the data and what users could look at next.
-      <p><strong>Changes I made:</strong> I added example questions to explore at the beginning of the interactive application to make the goal of the application clearer. I also turned the general summary into a "What Does This Mean?" to have simple summary of what the bar graph is showing rather than tons of not needed data. As well as added a way to explore individual data points if the users wants to see each value in more detail. Finally I added a "Where Should You Look Next?" with suggestions based on the results to have clear next steps and recommendations section for the user to have a better outcome to see what may need further research or support.</p>
+      <p><strong>Changes I made:</strong> I added example questions to explore at the beginning of the interactive application to make the goal of the application clearer. I also turned the general summary into a "What Does This Mean?" to have simple summary of what the bar graph is showing rather than tons of not needed data. As well as added a way to explore individual data points if the users wants to see each value in more detail. Finally I added a "Where Should You Look Next?" with suggestions based on the results to have a clear next steps and recommendations section for the user to have a better outcome to see what may need further research or support.</p>
       <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health and healthcare professionals, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further in a simple interactive application.</p>
     </div>
   </section>
