@@ -1,6 +1,6 @@
 # Mind the Gap
 
-Mind the Gap is a Streamlit explorer for CDC population-level mental-health indicators. Users filter by question, year, location, and population group, then review a graph, data-coverage notes, and an AI-generated summary. The existing Render API uses smolagents tools to retrieve, check, and analyze CDC records. Scikit-learn adds a descriptive linear trend for each graph series.
+Mind the Gap is a Streamlit explorer for CDC population-level mental-health indicators. Users filter by question, year, location, and population group, then review a graph, data-coverage notes, a Python-generated interpretation, linear regression results, and recommended next steps. The existing Render API uses smolagents tools to retrieve, check, and analyze CDC records, then generates an explanation that is evaluated separately. Scikit-learn adds a descriptive linear trend for each graph series.
 
 ## Run the app
 
