@@ -716,21 +716,10 @@ if "mindgap_result" in st.session_state:
             st.dataframe(review, use_container_width=True, hide_index=True)
 
     # Linear trend analysis
-
     st.markdown("### Linear Regression")
-    st.write(
-        "Linear regression helps identify how mental health indicators have changed "
-        "over time. It fits a straight line to the observed yearly data to estimate "
-        "the average direction and rate of change for each comparison group. "
-        "The goal is to make historical patterns easier to identify and compare "
-        "across locations or populations, helping highlight areas that may need "
-        "further attention."
-    )
     st.caption(
-        "How to read the results: An upward arrow indicates an increasing trend, "
-        "a downward arrow indicates a decreasing trend, and a value near zero "
-        "indicates little overall change. These trends describe historical data; "
-        "they do not predict future outcomes or explain why changes occurred."
+        "Shows the average yearly change in each group, making it easier "
+        "to compare historical patterns and identify areas worth investigating."
     )
 
     if d.empty:
@@ -756,18 +745,19 @@ if "mindgap_result" in st.session_state:
                     with st.container(border=True):
                         st.markdown(f"**{name}**")
 
-                        if slope > 0.005:
-                            direction = "Increasing"
-                        elif slope < -0.005:
-                            direction = "Decreasing"
-                        else:
-                            direction = "Nearly unchanged"
-
+                        # Keep the numerical slope prominent
                         st.metric(
-                            label="Historical direction",
-                            value=direction,
-                            delta=f"{slope:+.2f} {slope_unit}",
-                            delta_color="normal"
+                            label="Fitted slope",
+                            value=f"{slope:+.2f}",
+                            delta=(
+                                f"{'Increasing' if slope > 0.005 else 'Decreasing' if slope < -0.005 else 'Nearly unchanged'} · "
+                                f"{abs(slope):.2f} {slope_unit}"
+                            ),
+                            delta_color=(
+                                "normal" if slope > 0.005
+                                else "inverse" if slope < -0.005
+                                else "off"
+                            )
                         )
         else:
             st.info(
