@@ -695,19 +695,6 @@ if "mindgap_result" in st.session_state:
             + ", ".join(missing_groups)
         )
 
-    observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
-    group_inventory = [
-        f"{category}: {', '.join(observed)}"
-        for category, observed in observed_groups.items() if observed
-    ]
-
-    if group_inventory:
-        st.caption(
-            "Demographic groups observed in this selected data scope: "
-            + "; ".join(group_inventory)
-            + ". This is an inventory of observed groups; it does not imply that every group should have a record in every location or year."
-        )
-
     # Benchmarking
     if run_summary_check:
         benchmark_result = score_benchmark_summary(
