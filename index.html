@@ -309,7 +309,7 @@ footer {
   <div class="hero">
     <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Explore how population level mental health indicators vary by year, place, and population.</p>
+    <p class="lead">Explore how population level mental health indicators vary by year, place, and categories.</p>
     <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
   </div>
 </header>
@@ -414,9 +414,9 @@ footer {
   </div>
 
   <div class="step">
-    <b>4 · LLM Summary</b>
+    <b>4 · Data Interpretation</b>
     <span>
-      The API generates an explanation of the selected CDC data for evaluation. The application’s “What Does This Mean?” section is generated separately with Python using the returned estimates.
+      Python uses the returned CDC estimates to explain what the data is showing in “What Does This Mean?” and give suggestions for what to look at next.
     </span>
   </div>
 
@@ -431,9 +431,8 @@ footer {
   <div class="step">
     <b>6 · Results & User Decisions</b>
     <span>
-      The application displays a bar graph, data coverage,
-      a Python-generated interpretation, historical trends,
-      and recommended next steps.
+      The application displays bar graphs, data coverage,
+      historical trends, the summary, and next steps.
       Users can compare and decide which trends
       or data gaps need further exploration.
     </span>
@@ -444,7 +443,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API then generates an explanation that is evaluated by the benchmark. The “What Does This Mean?” section shown in the application is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API also generates an explanation of the selected CDC data, which I evaluate in the benchmark. The “What Does This Mean?” section in the application is generated separately with Python using the returned CDC estimates. It explains what the selected data is showing.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
