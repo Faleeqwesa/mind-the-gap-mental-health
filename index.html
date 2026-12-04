@@ -330,7 +330,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>What it does?</h3>
-        <p>Allows users to filter the CDC mental health data, compare results, view trends, identify limiations and get a short summary.</p>
+        <p>Allows users to filter the CDC mental health data, compare results, view trends, identify limiations and see an explanation of the selected data.</p>
       </div>
 
       <div class="card">
@@ -412,15 +412,14 @@ footer {
   <div class="step">
     <b>3 · AI Agent & Data Retrieval</b>
     <span>
-      The AI Agent works with the three tools to retrieve, check,
-      and analyze the CDC filtered data.
+      The API workflow uses three tools to retrieve matching CDC records, check data quality and coverage, and analyze the selected data.
     </span>
   </div>
 
   <div class="step">
-    <b>4 · LLM Summary</b>
+    <b>4 · Data Interpretation</b>
     <span>
-      Generates a summary of the selected mental health indicators and the recommended next steps.
+      Python uses the returned CDC estimates to explain observed patterns in “What Does This Mean?” and generate recommended next steps.
     </span>
   </div>
 
@@ -451,7 +450,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The AI Agent follows a Python workflow using three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and population group. A separate API request sends the results to the LLM to generate a summary. The "What Does This Mean?" section is separate from that summary and uses Python to explain patterns in the returned data.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and population group. The “What Does This Mean?” section is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
@@ -476,13 +475,11 @@ footer {
       <strong>Example interaction:</strong>
       Select a mental health question, estimate type, year range, locations, and
       demographic groups. The application displays the matching results,
-      visualizations, and an AI-generated summary.
+      visualizations, and an “What Does This Mean?” explanation.
     </div>
 
     <p>
-      The application also includes a section that checks the generated
-      summary against 20 listed questions. It displays the question,
-      expected answer, and whether each response passed or failed.
+      The application includes an optional benchmarking check that evaluates the API explanation against 20 questions. It displays each question, the expected answer, and whether the response passed or failed.
     </p>
 
     
@@ -490,7 +487,7 @@ footer {
     <ol>
       <li>Start with the question cards at the top to decide whether you want to explore location differences, changes over time, population differences, or gaps in the data.</li>
       <li>Choose a CDC question and estimate type, set the year range, and select how you want to compare the results. The available filters adjust based on the selections.</li>
-      <li>Select the locations and population groups, then generate the results. The application displays a bar graph and the AI-generated summary.</li>
+      <li>Select the locations and population groups, then generate the results. The application displays a bar graph and the API explanation.</li>
       <li>Select a result in "Explore a data point" to see the estimate and its location, year, and population group. When available, it also shows how that value compares with the previous observed year and another selected group.</li>
       <li>Use "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and "Where Should You Look Next?" gives suggestions based on the selected data.</li>
     </ol>
@@ -525,7 +522,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to test how accurately the API explanation explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
   </p>
 <div class="stats">
     <div class="scorecard">
@@ -552,7 +549,7 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I compared the AI-generated summary against each of the 20 questions.
+    I compared the AI-API explanation against each of the 20 questions.
     Each answer was marked pass or fail based on whether it correctly
     explained the data. In the interactive application, the user can see x/20 questions that passed.
   </p>
@@ -562,7 +559,7 @@ footer {
     <li>Made the summaries clearer and easier to read by using more bullet points.</li>
     <li>Expanded Data Coverage to show other missing data points, not just missing years.</li>
   </ul>
-    <p><b>What I learned:</b> The benchmarking showed me that while the summaries look like they match and explain what it should, benchmarking proved something at time could still be missing. The summary should not be taken without proof reading it.</p>
+    <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
 
 </section>
 
@@ -593,7 +590,7 @@ footer {
       <li>Data availability varies by question, location, year, and population.</li>
       <li>These are population-level estimates, not information about an individual's mental health.</li>
       <li>Linear regression describes historical data; it does not establish causation.</li>
-      <li>AI summaries can miss details or misstate results, so users should review the data alongside the explanation.</li>
+      <li>The API explanation and the Python-generated interpretation can leave out details, so users should review the data alongside the explanations.</li>
     </ul>
 
     <h3>Design Decisions I made</h3>
