@@ -464,12 +464,12 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The AI Agent follows a multi-step Python workflow using three tools to retrieve matching CDC records, check data quality and coverage, and analyze the results. A separate LLM API request uses those results to generate the summary.</p>
+        <p><strong>User input:</strong> The selected CDC question, estimate type, years, locations, and population groups. <strong>System action:</strong> The agent runs the retrieval, data-quality, and analysis tools before the LLM generates a summary from the results. <strong>User outcome:</strong> The graph, interpretation, coverage, and next steps help users decide which population differences or data gaps need further investigation.</p>
       </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
-  <p>The application uses scikit-learn LinearRegression on the annual values returned for each comparison group. Year is the input feature and the estimate is the target value. The model is fitted separately for each group with at least two observed years.</p>
+  <p>The application uses scikit-learn LinearRegression on the annual values returned for each comparison group. The analysis groups the selected records by year and comparison series, uses the annual estimate as the target value, and excludes missing numeric values rather than treating them as zero. Year is the input feature, and the model is fitted separately for each group with at least two observed years.</p>
   <p>The slope is shown as days per year or percentage points per year, with an arrow for increasing, decreasing, or nearly unchanged. This is descriptive analysis of the selected years, not a prediction or explanation of cause.</p>
 </div>
 
