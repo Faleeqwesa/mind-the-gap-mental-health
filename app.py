@@ -757,11 +757,11 @@ if "mindgap_result" in st.session_state:
                         st.markdown(f"**{name}**")
 
                         if slope > 0.005:
-                            direction = "↑ Increasing"
+                            direction = "Increasing"
                         elif slope < -0.005:
-                            direction = "↓ Decreasing"
+                            direction = "Decreasing"
                         else:
-                            direction = "→ Nearly unchanged"
+                            direction = "Nearly unchanged"
 
                         st.metric(
                             label=slope_unit,
