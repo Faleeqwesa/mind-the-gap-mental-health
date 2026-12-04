@@ -517,17 +517,17 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filters the user selected. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filters the user selected. <b><small> This is shown in the interactive application.</small></b>
   </p>
 <div class="stats">
     <div class="scorecard">
       <div class="score-head">
         <strong>AI Agent summaries</strong>
-        <span class="score-num">66.25%</span>
+        <span class="score-num">79.75%</span>
       </div>
-      <p>265 of 400 checks passed</p>
+      <p>319 of 400 checks passed</p>
       <div class="track">
-        <div class="fill" style="width:66.25%"></div>
+        <div class="fill" style="width:79.75%"></div>
       </div>
     </div>
 
@@ -546,7 +546,7 @@ footer {
   <p>
     I used 20 different filter scenarios and checked each summary against 20 evaluation questions, for 400 checks total. Each answer was marked pass or fail based on whether it correctly explained the selected data. The checks look at the selected question, filters, values, years, missing data, and trends. In the interactive application, the user can see how many of the 20 questions passed for one summary.
   </p>
-  <p>The benchmark is a check of how well the summary explains the returned data. It does not prove that the CDC data is clinically accurate or that the application can explain why a trend happened. The full test cases, scoring method, recorded results, and limitations are in <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">my benchmark documentation</a>.</p>
+  <p>The recorded run was completed November 22, 2026. The average was 15.95 out of 20 checks per summary, with a median response time of 10.735 seconds and a maximum of 13.429 seconds. One higher-scoring example was A05 (18/20), while A17 (12/20) showed how the checker can mark a no-numeric-estimate case down even when the summary correctly explains that no trend can be calculated. The benchmark is a check of how well the summary explains the returned data. It does not prove that the CDC data is clinically accurate or that the application can explain why a trend happened. The full test cases, scoring method, recorded results, and limitations are in <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">my benchmark documentation</a>.</p>
     
   <h3>Improvements or next steps</h3>
   <ul>
