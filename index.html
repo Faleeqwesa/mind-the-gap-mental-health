@@ -461,30 +461,21 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The AI Agent follows a Python workflow using three tools to retrieve CDC data, check data quality and coverage, and analyze results. A separate LLM through an API request uses the results to generate a summary.</p>      </div>
+        <p>The AI Agent follows a Python workflow using three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and population group. A separate API request sends the results to the LLM to generate a summary. The "What Does This Mean?" section is separate from that summary and uses Python to explain patterns in the returned data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
-  <p> The interactive application uses scikit-learn linear regression to analyze historical trends. This helps look at the question of how the selected mental health indicator has changed over time? <small><p><b>This is shown in my interactive application.</b></small></p>
-  </p>
-  <p>
-    <small><b> This helps users understand the direction of a trend but does not establish causes or predict future outcomes.</b></small>
-  </p>
+  <p>The application uses scikit-learn LinearRegression to look at how each selected mental health indicator has changed over time. It uses year and the annual estimate to calculate the average change per year for each comparison group with at least two observed years. The result is shown in days or percentage points per year.</p>
+  <p><small><b>This describes historical data. It does not explain what caused a change or predict future outcomes.</b></small></p>
 </div>
 
       <div class="card">
         <h3>Guardrails</h3>
-        <p>Missing values and unavailable values are shown so users can see where data is limited. Missing values are not factored into the calculations as missing does not mean zero. Summaries are based on the CDC data set only. The interactive application gives a red box with a mesage when the data is not availabe.</p>
+        <p>Missing values are not treated as zero or included in calculations. The agent is instructed to use the selected CDC data, not make up values, and not make comparisons the data does not support. If there is not enough numeric data, the application explains that results cannot be calculated. If an API request fails, it displays an error instead of showing unsupported results, and clears old results when the filters change.</p>
       </div>
     </div>
 
-    <div class="callout">
-      <strong>How the data is processed:</strong>
-      The AI Agent runs three Python tools in order. The first retrieves CDC records that match the filters selected by the user. The second checks the records for data quality and year coverage. The third analyzes the matching values by location, year, and population group. The agent is instructed to use the selected filters, not make up values, not treat missing values as zero, and not make comparisons that the data does not support.
-      <p>The results are sent to a separate API request for the LLM summary. The "What Does This Mean?" section is different: it uses Python to explain patterns in the returned data, rather than asking the LLM to write that section.</p>
-      <p><strong>Linear Regression:</strong> Scikit-learn uses year as the input and the annual estimate as the value being analyzed. It fits a separate line for each comparison group with at least two observed years. The slope shows the average change per year in days or percentage points. This helps users see the direction and size of historical change, but it does not predict future values or explain what caused a change.</p>
-      <p>If there are no usable numeric estimates, the application explains that results cannot be calculated. If the API request fails, it displays an error instead of presenting a result. It also clears the previous results when the user changes the filters.</p>
-    </div>
+    
   </section>
 
   <section id="app">
@@ -631,9 +622,9 @@ footer {
 
     <div class="callout">
       <strong>Feedback from December 2:</strong>
-      The feedback was that the end goal was not clear, the application felt too much like filtering, and the summary was confusing. It also needed to explain what the data means and what users should look at next.
-      <p><strong>Changes I made:</strong> I added question cards and steps to guide users through the application. I separated "What Does This Mean?" from Data Coverage, added the option to select and look more closely at an individual data point, made Linear Regression easier to understand, and added "Where Should You Look Next?" with suggestions based on the results.</p>
-      <p><strong>Why I kept the design focused:</strong> I considered the feedback about making the application more fun and interactive, but I did not want to add playful features just for the sake of it. The application is for public health professionals and researchers working with mental health data. I wanted the interactions to help them understand the results and decide what to investigate next.</p>
+      The feedback was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job explaining the data and what users could look at next.
+      <p><strong>Changes I made:</strong> I added question cards and steps to make the goal of the application clearer. I also separated "What Does This Mean?" from Data Coverage, added a way to inspect individual data points, made Linear Regression easier to understand, and added "Where Should You Look Next?" with suggestions based on the results.</p>
+      <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health professionals and researchers, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further.</p>
     </div>
   </section>
   <section id="resources">
@@ -651,7 +642,6 @@ footer {
          target="_blank" rel="noopener">
         CDC dataset and documentation
       </a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/README.md" target="_blank" rel="noopener">Setup instructions and benchmark reproduction</a></li>
     <li><b>AI Usage:</b> I used Codex to help create the Streamlit, and ChatGPT to help with the coding of the website. I also used notes from class and parts of my midterm project to help with this website.</li>
   </ul>
 </section>
