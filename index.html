@@ -366,11 +366,12 @@ footer {
       <div class="card">
         <h3>Dataset</h3>
         <ul>
-          <li>Mental Health Filtered: 21,883 rows, 24 columns</li>
-          <li>Five mental health related questions</li>
-          <li>Dataset goes from years 2019-2023</li>
-          <li>Includes percentages and days values</li>
+          <li>21,883 records in the Mental Health subset</li>
+          <li>Five mental health questions</li>
+          <li>Years 2019–2023</li>
+          <li>Includes percentage and days estimates</li>
         </ul>
+        <p>The preparation script filters the full CDC dataset to the Mental Health topic and keeps the year, location, question, estimate type, unit, value, confidence limits, footnote, and demographic fields used by the application.</p>
       </div>
 
       <div class="card">
@@ -380,7 +381,7 @@ footer {
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions can use different units and estimate types, so the application keeps those measures separate. The available comparison options also adjust based on the selections made.</p>
+        <p>Questions can use different units and estimate types, so the application keeps those measures separate. The available comparison options also adjust based on the selections made. Missing numeric values are excluded from calculations, not treated as zero.</p>
       </div>
     </div>
   </section>
@@ -391,13 +392,14 @@ footer {
 
     
 <p class="intro">
-  Users select CDC mental health indicators and comparison filters in Streamlit. The
-  application sends those selections to a Python AI Agent workflow, which uses three
-  tools to retrieve matching CDC records, check data quality and coverage, and analyze
-  the results. A separate LLM API request uses the analysis to generate a summary.
-  Scikit-learn linear regression analyzes the selected estimates over time. The
-  application brings the results together so users can compare groups, understand
-  patterns, and identify areas that may need further investigation.
+  The user input is the filters selected in Streamlit: a CDC question, estimate type,
+  year range, locations, and demographic groups. Streamlit sends these selections to
+  the Python AI Agent workflow. The agent uses three tools in sequence to retrieve
+  matching CDC records, check data quality and coverage, and analyze the selected
+  records. A separate LLM API request uses the analysis to write a summary. Scikit-learn
+  linear regression analyzes the annual estimates for each comparison group. The
+  outputs help public health users compare populations, understand observed patterns,
+  and decide which differences or data gaps need further investigation.
 </p>
 
 
@@ -407,8 +409,9 @@ footer {
   <div class="step">
     <b>1 · User Input</b>
     <span>
-      Users choose a CDC question, estimate type, year range,
-      locations, and demographic groups to compare.
+      Users select filters with Streamlit controls: CDC question, estimate type,
+      year range, comparison, locations, and demographic groups. These selections
+      are the system's input.
     </span>
   </div>
 
@@ -423,8 +426,9 @@ footer {
   <div class="step">
     <b>3 · AI Agent & Data Retrieval</b>
     <span>
-      The agent uses three tools to retrieve matching CDC records,
-      check data quality and coverage, and analyze the selected data.
+      The agent carries out a multi-step workflow: retrieve matching CDC records,
+      check data quality and coverage, then analyze the selected records. The
+      sequence checks what data is available before the results are summarized.
     </span>
   </div>
 
@@ -439,19 +443,19 @@ footer {
   <div class="step">
     <b>5 · ML Analysis</b>
     <span>
-      Scikit-learn LinearRegression fits a line to year and estimate
-      values for each comparison group with at least two years of data.
-      The slope shows the average change per year.
+      The selected annual estimates are grouped by comparison series. Year is the
+      input feature and the estimate is the value being modeled. LinearRegression
+      fits each series with at least two observed years; the slope is the average
+      change per year, not a forecast.
     </span>
   </div>
 
   <div class="step">
     <b>6 · Results & User Decisions</b>
     <span>
-      The application displays a bar graph, data point inspector,
-      interpretation, Data Coverage, Linear Regression, and
-      recommended next steps. Users can decide what differences
-      or data gaps need further investigation.
+      Outputs include the comparison bar graph, data point inspector, written
+      interpretation, Data Coverage, regression slopes, and recommended next steps.
+      Users decide which population differences or data gaps need follow-up.
     </span>
   </div>
 
@@ -465,13 +469,13 @@ footer {
 
       <div class="card">
   <h3>Linear Regression</h3>
-  <p>The application uses scikit-learn LinearRegression to fit a line using Year as the input and the selected estimate as the value, separately for each comparison group with at least two years of data. The slope shows the average change per year in days or percentage points.</p>
-  <p>The result shows the numerical slope and whether the trend is increasing, decreasing, or nearly unchanged. It describes historical patterns, not causes or predictions.</p>
+  <p>The application uses scikit-learn LinearRegression on the annual values returned for each comparison group. Year is the input feature and the estimate is the target value. The model is fitted separately for each group with at least two observed years.</p>
+  <p>The slope is shown as days per year or percentage points per year, with an arrow for increasing, decreasing, or nearly unchanged. This is descriptive analysis of the selected years, not a prediction or explanation of cause.</p>
 </div>
 
       <div class="card">
         <h3>Guardrails</h3>
-        <p>Missing values are not treated as zero. The application shows missing years, locations or demographic groups without matching records, and counts of records with and without numeric values. If data or the service is unavailable, the application displays a message instead of presenting unsupported results.</p>
+        <p>Missing values are not treated as zero. The application shows missing years, locations or demographic groups without matching records, and counts of records with and without numeric values. If no numeric estimates are returned, there is not enough data for a comparison or regression. If the API request fails, the application displays an error instead of presenting unsupported results.</p>
       </div>
     </div>
   </section>
@@ -482,12 +486,14 @@ footer {
 
     <div class="callout">
       <strong>Example interaction:</strong>
-      Select the CDC question about average mentally unhealthy days. The unit is
-      set to Number, and choose Crude Mean. Set the year range to 2019–2023,
-      compare by Location, select North Carolina and United States, and choose
-      Overall for the population filter and group. Click Generate graph and Summary.
-      Then inspect a bar, read What Does This Mean?, review Data Coverage and
-      Linear Regression, and see Where Should You Look Next?
+      Select "Average mentally unhealthy days among adults." The unit is set to
+      Number; choose Crude Mean, set the year range to 2019–2023, and compare by
+      Location. Select North Carolina and United States, then choose Overall for
+      the population filter and group. Click Generate graph and Summary. Inspect
+      the bar for 2023: North Carolina is 3.0 days and the United States is
+      3.3 days. Then read What Does This Mean?, check Data Coverage (2022 is
+      missing for both locations in this example), review Linear Regression,
+      and see Where Should You Look Next?
     </div>
 
     <p>
@@ -495,7 +501,6 @@ footer {
       questions and review the expected answer and pass or fail result for each.
     </p>
 
-    <p>After generating results, users can inspect a data point, read what the results mean, review Data Coverage, view Linear Regression, and see where to look next.</p>
 
     <p>
       <a class="button" href="https://mind-the-gap-mental-health.streamlit.app/" target="_blank" rel="noopener">Link to interactive application</a>
@@ -600,14 +605,16 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>Design decision 1: Filtering section</h3>
-        <p><strong>Initial version:</strong> I used filters so users could choose the questions, years, locations, and populations they wanted to compare. I made the options adjust based on the previous filter so users would only see selections that match the dataset.</p>
-        <p><strong>After feedback and testing:</strong> The first version felt too much like filtering and the goal was not clear enough. I kept the dependent filters, but added the "What can the data tell us?" introduction, question cards, and clearer stages to show users what they can explore before they make selections.</p>
+        <p><strong>Version 1:</strong> I used filters so users could choose the questions, years, locations, and populations they wanted to compare. The options adjusted based on the previous filter so users would only see selections that match the dataset.</p>
+        <p><strong>Feedback on December 2:</strong> The goal was not clear enough, and the experience felt too much like filtering.</p>
+        <p><strong>Version 3:</strong> I kept the dependent filters and added the "What can the data tell us?" introduction, question cards, and clearer stages so users can understand what they can explore before making selections.</p>
       </div>
 
       <div class="card">
         <h3>Design decision 2: Missing Data</h3>
-        <p><strong>Initial version:</strong> I chose a bar graph instead of a line graph and showed missing years so users could see the limits of the available data.</p>
-        <p><strong>After feedback and testing:</strong> I separated "What Does This Mean?" from Data Coverage so the interpretation explains the selected results instead of repeating missing-data information. I also expanded Data Coverage to show matching records, records with numeric values, records missing numeric values, and locations or groups with no matching records. I added "Where Should You Look Next?" to suggest follow-up based on the selected results.</p>
+        <p><strong>Version 1:</strong> I chose a bar graph instead of a line graph and showed missing years so users could see the limits of the available data.</p>
+        <p><strong>Feedback on December 2:</strong> The summary was confusing and the data coverage information did not explain what the selected results meant.</p>
+        <p><strong>Version 3:</strong> I made the summary and interpretation clearer, separated "What Does This Mean?" from Data Coverage, and expanded coverage to show matching records, records with numeric values, records missing numeric values, and locations or groups with no matching records. I also added "Where Should You Look Next?" to suggest follow-up based on the selected results.</p>
       </div>
     </div>
   </section>
