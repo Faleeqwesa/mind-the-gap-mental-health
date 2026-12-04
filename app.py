@@ -644,6 +644,7 @@ if "mindgap_result" in st.session_state:
     )
 
     st.markdown("### Data coverage")
+
     observed_by_location = quality.get("years_by_location", {}) or {}
 
     if payload.get("locations"):
@@ -670,38 +671,54 @@ if "mindgap_result" in st.session_state:
     else:
         st.info("The service did not return year-coverage details for this selection.")
 
-if matching_records is not None:
-    coverage_columns = st.columns(3)
-    coverage_columns[0].metric("Matching CDC records", matching_records)
-    coverage_columns[1].metric("Records with numeric values", records_with_values if records_with_values is not None else "—")
-    coverage_columns[2].metric("Records missing numeric values", records_missing_values if records_missing_values is not None else "—")
+    if matching_records is not None:
+        coverage_columns = st.columns(3)
+        coverage_columns[0].metric("Matching CDC records", matching_records)
+        coverage_columns[1].metric(
+            "Records with numeric values",
+            records_with_values if records_with_values is not None else "—"
+        )
+        coverage_columns[2].metric(
+            "Records missing numeric values",
+            records_missing_values if records_missing_values is not None else "—"
+        )
 
-if missing_locations:
-    st.warning("Selected locations with no matching records for these filters: " + ", ".join(missing_locations))
+    if missing_locations:
+        st.warning(
+            "Selected locations with no matching records for these filters: "
+            + ", ".join(missing_locations)
+        )
 
-if missing_groups:
-    st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
+    if missing_groups:
+        st.warning(
+            "Selected demographic groups with no matching records: "
+            + ", ".join(missing_groups)
+        )
 
-observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
-group_inventory = [
-    f"{category}: {', '.join(observed)}"
-    for category, observed in observed_groups.items() if observed
-]
-if group_inventory:
-    st.caption(
-        "Demographic groups observed in this selected data scope: "
-        + "; ".join(group_inventory)
-        + ". This is an inventory of observed groups; it does not imply that every group should have a record in every location or year."
-     )
+    observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
+    group_inventory = [
+        f"{category}: {', '.join(observed)}"
+        for category, observed in observed_groups.items() if observed
+    ]
 
+    if group_inventory:
+        st.caption(
+            "Demographic groups observed in this selected data scope: "
+            + "; ".join(group_inventory)
+            + ". This is an inventory of observed groups; it does not imply that every group should have a record in every location or year."
+        )
+
+    # Benchmarking
     if run_summary_check:
         benchmark_result = score_benchmark_summary(
             payload, answer, answer.get("explanation", ""), recommendations
         )
         checks = benchmark_result["data_checks"]
         passed = sum(item["pass"] for item in checks)
+
         st.markdown("**Benchmarking check**")
         st.info(f"This summary met **{passed} of 20 evaluation criteria**. Review each result below.")
+
         with st.expander("Review all 20 questions"):
             review = pd.DataFrame(checks)[
                 ["id", "question", "pass", "expected_answer", "scoring_rule", "why"]
@@ -711,41 +728,64 @@ if group_inventory:
             )
             st.dataframe(review, use_container_width=True, hide_index=True)
 
+    # Linear trend analysis
     st.markdown("### Linear trend analysis")
-    st.caption("Regression summarizes historical change separately for each comparison group. It describes the observed years and is not a forecast or evidence of cause.")
+    st.caption(
+        "Regression summarizes historical change separately for each comparison group. "
+        "It describes the observed years and is not a forecast or evidence of cause."
+    )
+
     if d.empty:
         st.info("A linear trend is unavailable because no numeric annual values were returned.")
     else:
         slopes = {}
+
         for name, group in d.groupby("Compare"):
             if group["Year"].nunique() > 1:
-                slopes[str(name)] = LinearRegression().fit(group[["Year"]], group["Value"]).coef_[0]
+                slopes[str(name)] = LinearRegression().fit(
+                    group[["Year"]], group["Value"]
+                ).coef_[0]
+
         if slopes:
             slope_columns = st.columns(min(3, len(slopes)))
-            slope_unit = "days per year" if result_unit == "Number" else "percentage points per year"
+            slope_unit = (
+                "days per year"
+                if result_unit == "Number"
+                else "percentage points per year"
+            )
+
             for i, (name, slope) in enumerate(slopes.items()):
                 with slope_columns[i % len(slope_columns)]:
                     with st.container(border=True):
                         st.markdown(f"**{name}**")
-                        st.metric("Fitted slope", f"{slope:+.2f} {slope_unit}",
-                                  "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat")
+                        st.metric(
+                            "Fitted slope",
+                            f"{slope:+.2f} {slope_unit}",
+                            "Upward" if slope > 0.005
+                            else "Downward" if slope < -0.005
+                            else "Nearly flat"
+                        )
         else:
             st.info("A linear trend needs observed values from more than one year.")
 
-    st.markdown('<div class="stage-label">03 — Identify what to investigate next</div>', unsafe_allow_html=True)
+    # Recommended next steps
+    st.markdown(
+        '<div class="stage-label">03 — Identify what to investigate next</div>',
+        unsafe_allow_html=True
+    )
     st.markdown("### Where Should You Look Next?")
     st.markdown("#### Recommended Next Steps")
+
     if recommendations:
         for title, sentence in recommendations:
             with st.container(border=True):
                 st.markdown(f"**{title}**")
                 st.write(sentence)
     elif d.empty:
-        st.caption("No specific data-driven follow-up can be identified because no numeric estimates were returned.")
+        st.caption(
+            "No specific data-driven follow-up can be identified because no numeric estimates were returned."
+        )
     else:
-        st.caption("These results do not identify a specific trend, difference, or coverage gap for follow-up.")
-
-with st.expander("Limitations and methods"):
-    st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
-
-
+        st.caption(
+            "These results do not identify a specific trend, difference, or coverage gap for follow-up."
+        )
