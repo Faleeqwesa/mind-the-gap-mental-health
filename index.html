@@ -321,16 +321,17 @@ footer {
     <h2>A clearer view of mental health data</h2>
 
     <p class="intro">
-      The CDC Mental health data can be difficult to compare because information varies
+      CDC mental health data can be difficult to compare because information varies
       across years, locations, and populations, and some groups have missing data.
-      Mind the Gap brings CDC data into one interactive application where users
-      can explore trends, compare groups, and identify gaps in available information.
+      Mind the Gap brings the data into one interactive application where users can
+      compare mental health indicators, understand the results, and identify gaps
+      that may need further research.
     </p>
 
     <div class="grid">
       <div class="card">
-        <h3>What it does?</h3>
-        <p>Allows users to filter CDC mental-health data, compare results, view trends, identify limitations and get a short summary.</p>
+        <h3>What it does</h3>
+        <p>Users select CDC mental health indicators and compare results across years, locations, and populations. The application provides a graph, summary, data coverage, and next steps.</p>
       </div>
 
       <div class="card">
@@ -340,7 +341,7 @@ footer {
 
       <div class="card">
         <h3>Purpose</h3>
-        <p>Make it easier to understand mental health data and identify differences or gaps that may need further research.</p>
+        <p>Help users understand what the selected data shows and decide which differences or data gaps may need further investigation.</p>
       </div>
     </div>
 
@@ -379,7 +380,7 @@ footer {
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions can use different units and estimate types, so the application keeps those measures separate. Additionally, any comparison edits to only have filtering options that match that filter.</p>
+        <p>Questions can use different units and estimate types, so the application keeps those measures separate. The available comparison options also adjust based on the selections made.</p>
       </div>
     </div>
   </section>
@@ -390,7 +391,13 @@ footer {
 
     
 <p class="intro">
-  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and an summary to help users compare categories and understand changes over time.
+  Users select CDC mental health indicators and comparison filters in Streamlit. The
+  application sends those selections to a Python AI Agent workflow, which uses three
+  tools to retrieve matching CDC records, check data quality and coverage, and analyze
+  the results. A separate LLM API request uses the analysis to generate a summary.
+  Scikit-learn linear regression analyzes the selected estimates over time. The
+  application brings the results together so users can compare groups, understand
+  patterns, and identify areas that may need further investigation.
 </p>
 
 
@@ -400,52 +407,51 @@ footer {
   <div class="step">
     <b>1 · User Input</b>
     <span>
-      Users select mental health questions, estimate types,
-      years, locations, and groups to explore.
+      Users choose a CDC question, estimate type, year range,
+      locations, and demographic groups to compare.
     </span>
   </div>
 
   <div class="step">
     <b>2 · Web Interface</b>
     <span>
-      The Streamlit interface collects user selections
-      and sends the requested filters to the Python.
+      Streamlit adjusts available options based on earlier selections,
+      collects the filters, and sends them to the Python workflow.
     </span>
   </div>
 
   <div class="step">
     <b>3 · AI Agent & Data Retrieval</b>
     <span>
-      The AI Agent works with the three tools to retrieve
-      matching CDC records, check data quality and coverage,
-      and analyze the selected data.
+      The agent uses three tools to retrieve matching CDC records,
+      check data quality and coverage, and analyze the selected data.
     </span>
   </div>
 
   <div class="step">
     <b>4 · LLM Summary</b>
     <span>
-      A separate API request uses the analyzed results
-      to generate a explanation of the selected mental health indicators.
+      A separate LLM API request uses the analyzed results
+      to generate a summary of the selected mental health indicators.
     </span>
   </div>
 
   <div class="step">
     <b>5 · ML Analysis</b>
     <span>
-      Scikit-learn linear regression independently calculates
-      historical trends for the selected comparison groups,
-      showing how indicators change over time.
+      Scikit-learn LinearRegression fits a line to year and estimate
+      values for each comparison group with at least two years of data.
+      The slope shows the average change per year.
     </span>
   </div>
 
   <div class="step">
     <b>6 · Results & User Decisions</b>
     <span>
-      The application displays bar graphs, data coverage,
-      historical trends, and the AI-generated summary.
-      Users can compare populations and decide which trends
-      or data gaps need further exploration.
+      The application displays a bar graph, data point inspector,
+      interpretation, Data Coverage, Linear Regression, and
+      recommended next steps. Users can decide what differences
+      or data gaps need further investigation.
     </span>
   </div>
 
@@ -454,21 +460,18 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The AI Agent follows a Python workflow using three tools to retrieve CDC data, check data quality and coverage, and analyze results. A separate LLM through an API request uses the results to generate a summary.</p>      </div>
+        <p>The AI Agent follows a multi-step Python workflow using three tools to retrieve matching CDC records, check data quality and coverage, and analyze the results. A separate LLM API request uses those results to generate the summary.</p>
+      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
-  <p> The interactive application uses scikit-learn linear regression to analyze historical trends. This helps look at the question of how the selected mental health indicator has changed over time? <small><p><b>This is shown in my interactive application.</b></small></p>
-  </p>
-  <p>
-    <small><b> This helps users understand the direction of a trend but does not establish causes or predict future outcomes.</b></small>
-  </p>
-  <p>The application shows the slope as days per year or percentage points per year, with an arrow showing whether the trend is increasing, decreasing, or nearly unchanged.</p>
+  <p>The application uses scikit-learn LinearRegression to fit a line using Year as the input and the selected estimate as the value, separately for each comparison group with at least two years of data. The slope shows the average change per year in days or percentage points.</p>
+  <p>The result shows the numerical slope and whether the trend is increasing, decreasing, or nearly unchanged. It describes historical patterns, not causes or predictions.</p>
 </div>
 
       <div class="card">
         <h3>Guardrails</h3>
-        <p>Missing values and unavailable values are shown so users can see where data is limited. Missing values are not factored into the calculations as missing does not mean zero. Summaries are based on the CDC data set only. The interactive application gives a red box with a message when the data is not available.</p>
+        <p>Missing values are not treated as zero. The application shows missing years, locations or demographic groups without matching records, and counts of records with and without numeric values. If data or the service is unavailable, the application displays a message instead of presenting unsupported results.</p>
       </div>
     </div>
   </section>
@@ -479,15 +482,17 @@ footer {
 
     <div class="callout">
       <strong>Example interaction:</strong>
-      Select a mental-health question, estimate type, year range, locations, and
-      demographic groups. The application displays the matching results,
-      visualizations, and an AI-generated summary.
+      Select the CDC question about average mentally unhealthy days. The unit is
+      set to Number, and choose Crude Mean. Set the year range to 2019–2023,
+      compare by Location, select North Carolina and United States, and choose
+      Overall for the population filter and group. Click Generate graph and Summary.
+      Then inspect a bar, read What Does This Mean?, review Data Coverage and
+      Linear Regression, and see Where Should You Look Next?
     </div>
 
     <p>
-      The application also includes a section that checks the generated
-      summary against 20 listed questions. It displays the question,
-      expected answer, and whether each response passed or failed.
+      Users can optionally check the generated summary against 20 evaluation
+      questions and review the expected answer and pass or fail result for each.
     </p>
 
     <p>After generating results, users can inspect a data point, read what the results mean, review Data Coverage, view Linear Regression, and see where to look next.</p>
@@ -545,17 +550,17 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I used 20 different filter scenarios and checked each summary against 20 evaluation questions, for 400 checks total. Each answer was marked pass or fail based on whether it correctly explained the selected data. The checks look at the selected question, filters, values, years, missing data, and trends. The filters-only baseline passed 180 of 400 checks.
+    I compared the AI-generated summary against each of the 20 questions.
+    Each answer was marked pass or fail based on whether it correctly
+    explained the data. In the interactive application, the user can see x/20 questions that passed.
   </p>
     
   <h3>Improvements or next steps</h3>
   <ul>
-    <li>I made the summary shorter and added a separate section to explain what the selected results mean.</li>
-    <li>I expanded Data Coverage to include matching CDC records and records with and without numeric values, not just missing years.</li>
-    <li>I added Where Should You Look Next? to give users recommendations based on the selected results.</li>
-    <li>Review the low-scoring A05 scenario (1/20) and improve the summary/checking criteria before rerunning the benchmark.</li>
+    <li>Make summaries clearer and in a more bullet point format to make it easier to read.</li>
+    <li>In the data coverage include more than just the years missing, but also other data points if mising</li>
   </ul>
-    <p><b>What I learned:</b> The benchmarking showed me that while the summaries look like they match and explain what it should, benchmarking proved something at time could still be missing. The summary should not be taken without proofreading it.</p>
+    <p><b>What I learned:</b> The benchmarking showed me that while the summaries look like they match and explain what it should, benchmarking proved something at time could still be missing. The summary should not be taken without proof reading it.</p>
 
 </section>
 
@@ -595,12 +600,14 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>Design decision 1: Filtering section</h3>
-        <p>I used filters instead of a general text so users could choose the specific questions, years, locations, and populations they wanted to compare without the possibility of selecting filters that do not exist in the dataset. I did by making sure the interactive application has only filtering options that adjust based on the previous filter selected.</p>
+        <p><strong>Initial version:</strong> I used filters so users could choose the questions, years, locations, and populations they wanted to compare. I made the options adjust based on the previous filter so users would only see selections that match the dataset.</p>
+        <p><strong>After feedback and testing:</strong> The first version felt too much like filtering and the goal was not clear enough. I kept the dependent filters, but added the "What can the data tell us?" introduction, question cards, and clearer stages to show users what they can explore before they make selections.</p>
       </div>
 
       <div class="card">
         <h3>Design decision 2: Missing Data</h3>
-        <p>I chose to display missing values and unavailable years in a bar graph instead of a line graph, so users can better understand the limits of the data. As well as listing any years missing. I did this by changing the code to create a bar graph instead and having a section stating if and what years are missing.</p>
+        <p><strong>Initial version:</strong> I chose a bar graph instead of a line graph and showed missing years so users could see the limits of the available data.</p>
+        <p><strong>After feedback and testing:</strong> I separated "What Does This Mean?" from Data Coverage so the interpretation explains the selected results instead of repeating missing-data information. I also expanded Data Coverage to show matching records, records with numeric values, records missing numeric values, and locations or groups with no matching records. I added "Where Should You Look Next?" to suggest follow-up based on the selected results.</p>
       </div>
     </div>
   </section>
@@ -619,10 +626,6 @@ footer {
          target="_blank" rel="noopener">
         CDC dataset and documentation
       </a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/prepare_dataset.py" target="_blank" rel="noopener">Dataset preparation code</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/mental_health_cdi.csv" target="_blank" rel="noopener">Prepared dataset</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/README.md" target="_blank" rel="noopener">Setup instructions and dependencies</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">Benchmark test cases</a></li>
     <li><b>AI Usage:</b> I used Codex to help create the Streamlit, and ChatGPT to help with the coding of the website. I also used notes from class and parts of my midterm project to help with this website.</li>
   </ul>
 </section>
