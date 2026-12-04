@@ -643,33 +643,32 @@ if "mindgap_result" in st.session_state:
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
 
-st.markdown("### Data coverage")
+    st.markdown("### Data coverage")
+    observed_by_location = quality.get("years_by_location", {}) or {}
 
-observed_by_location = quality.get("years_by_location", {}) or {}
+    if payload.get("locations"):
+        coverage_locations = payload["locations"]
+        coverage_columns = st.columns(min(3, len(coverage_locations)))
 
-if payload.get("locations"):
-    coverage_locations = payload["locations"]
-    coverage_columns = st.columns(min(3, len(coverage_locations)))
+        for i, location in enumerate(coverage_locations):
+            with coverage_columns[i % len(coverage_columns)]:
+                with st.container(border=True):
+                    st.markdown(f"**{location}**")
 
-    for i, location in enumerate(coverage_locations):
-        with coverage_columns[i % len(coverage_columns)]:
-            with st.container(border=True):
-                st.markdown(f"**{location}**")
+                    missing_years = sorted(missing_by_location.get(location) or [])
+                    observed_years = sorted(observed_by_location.get(location) or [])
 
-                missing_years = sorted(missing_by_location.get(location) or [])
-                observed_years = sorted(observed_by_location.get(location) or [])
+                    if missing_years:
+                        st.warning("Missing years: " + ", ".join(map(str, missing_years)))
+                    elif observed_years:
+                        st.success("No missing years in the selected period.")
+                    else:
+                        st.info("Year coverage information is unavailable.")
 
-                if missing_years:
-                    st.warning("Missing years: " + ", ".join(map(str, missing_years)))
-                elif observed_years:
-                    st.success("No missing years in the selected period.")
-                else:
-                    st.info("Year coverage information is unavailable.")
-
-                if observed_years:
-                    st.caption("Years with records: " + ", ".join(map(str, observed_years)))
-else:
-    st.info("The service did not return year-coverage details for this selection.")
+                    if observed_years:
+                        st.caption("Years with records: " + ", ".join(map(str, observed_years)))
+    else:
+        st.info("The service did not return year-coverage details for this selection.")
 
 if matching_records is not None:
     coverage_columns = st.columns(3)
