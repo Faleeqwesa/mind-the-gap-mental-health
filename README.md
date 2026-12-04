@@ -28,7 +28,7 @@ python benchmark/run.py --dry-run
 python benchmark/run.py
 ```
 
-The live run calls the existing Render `/analyze` endpoint and writes actual results and question-level checks to `benchmark/results.json`. Review `BENCHMARK.md` for scoring details and limitations.
+The live run calls the existing Render `/analyze` endpoint and writes actual results and question-level checks to `benchmark/results.json`. The committed results file is the earlier November 22 run; replace it with the latest run output before using it as evidence for the 66.25% result. Review `BENCHMARK.md` for the current score, scoring details, and limitations.
 
 ## Portfolio
 
