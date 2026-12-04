@@ -722,8 +722,8 @@ if "mindgap_result" in st.session_state:
         "Linear regression examines how mental health indicators have changed "
         "over the observed years. It fits a straight line to historical data "
         "to estimate the average rate and direction of change for each group. "
-        "This helps identify patterns, compare locations or populations, "
-        "and highlight areas that may need further investigation."
+        "This helps identify patterns, compare changes across locations "
+        "or populations, and highlight areas that may need further investigation."
     )
 
     st.caption(
@@ -732,9 +732,7 @@ if "mindgap_result" in st.session_state:
     )
 
     if d.empty:
-        st.info(
-            "Linear regression is unavailable because no numeric annual values were returned."
-        )
+        st.info("There is not enough data to calculate linear regression.")
     else:
         slopes = {}
 
@@ -767,14 +765,14 @@ if "mindgap_result" in st.session_state:
 
                         st.metric(
                             label=slope_unit,
-                            value=direction,
-                            delta=f"{slope:+.2f}",
+                            value=f"{slope:+.2f}",
+                            delta=direction,
                             delta_color="off"
                         )
-
         else:
             st.info(
-                "Linear regression needs observed numeric values from more than one year."
+                "At least two years of data are needed to calculate a "
+                "linear regression trend."
             )
     # Recommended next steps
     st.markdown(
