@@ -1,4 +1,3 @@
-
 import os
 import json
 import math
@@ -325,7 +324,7 @@ def render_public_health_insights(insights):
 
 st.set_page_config(page_title="Mind the Gap", page_icon="🧠", layout="wide")
 st.title("Mind the Gap")
-st.caption("Explore CDC mental health indicators. Select filters, choose what to compare, then view the graph and agent summary.")
+st.caption("A guided way to explore population-level mental health data.")
 
 @st.cache_data(ttl=1800)
 def options():
@@ -339,10 +338,6 @@ except Exception as e:
         st.caption(type(e).__name__)
     st.stop()
 
-st.subheader("1. Choose the question and values")
-q = st.selectbox("CDC question", o["questions"])
-u = "Number" if "average mentally unhealthy days" in q.lower() else "%"
-st.caption(f"Unit is set automatically to {u} for this question.")
 @st.cache_data
 def estimate_options(question, unit):
     data = pd.read_csv("data/mental_health_cdi.csv", usecols=["Question", "DataValueUnit", "DataValueType"])
@@ -373,7 +368,41 @@ div[data-testid="stAlert"]{background:#132a3d!important;border:1px solid #355a77
 div[data-testid="stAlert"] p{color:#e2eef6!important}
 :focus-visible{outline:3px solid #8ac2e8!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.intro-hero{padding:1.4rem 1.55rem;margin:.35rem 0 1.1rem;border:1px solid #2f5877;border-left:4px solid #72a9d1;border-radius:16px;background:linear-gradient(115deg,rgba(32,76,108,.52),rgba(16,31,45,.76))}
+.intro-hero h2{margin:.1rem 0 .45rem;color:#d4e9f8;font-size:1.85rem!important}
+.intro-hero p{max-width:850px;margin:0;color:#c1d4e3}
+.question-card{min-height:112px;padding:1rem 1.05rem;border:1px solid #29465d;border-radius:13px;background:#101d29}
+.question-card strong{display:block;color:#d7eafb;font-size:1rem;margin-bottom:.4rem}
+.question-card span{display:block;color:#aebfd0;font-size:.9rem;line-height:1.45}
+.stage-label{margin:1.45rem 0 .4rem;padding-top:.25rem;color:#87b8dd;font-size:.78rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
 </style>""",unsafe_allow_html=True)
+
+st.markdown(
+    '<section class="intro-hero"><h2>What can the data tell us?</h2>'
+    '<p>Explore population-level mental health indicators across the United States. '
+    'Identify patterns, compare populations, and uncover data gaps that may deserve further investigation.</p></section>',
+    unsafe_allow_html=True,
+)
+st.markdown("#### Questions you can explore")
+question_cards = [
+    ("⌖  Location differences", "How do reported indicators vary across states?"),
+    ("↗  Changes over time", "How have indicators changed across available years?"),
+    ("◉  Population differences", "What differences appear across demographic groups?"),
+    ("▦  Data gaps", "Where is information missing or limited?"),
+]
+question_columns = st.columns(4)
+for column, (heading, description) in zip(question_columns, question_cards):
+    with column:
+        st.markdown(
+            f'<div class="question-card"><strong>{heading}</strong><span>{description}</span></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown('<div class="stage-label">01 — Explore a question</div>', unsafe_allow_html=True)
+st.subheader("Choose the question and values")
+q = st.selectbox("CDC question", o["questions"])
+u = "Number" if "average mentally unhealthy days" in q.lower() else "%"
+st.caption(f"Unit is set automatically to {u} for this question.")
 types = estimate_options(q, u)
 if not types:
     st.warning("No estimate types are available for this question and unit.")
@@ -422,7 +451,7 @@ if st.button("Generate graph and Summary", type="primary"):
         st.warning("Select at least one location and group.")
     else:
         try:
-            with st.spinner("Mind the Gap is retrieving and checking CDC Data…"):
+            with st.spinner("Retrieving CDC data, checking coverage, and preparing your summary…"):
                 response = requests.post(f"{API}/analyze", json=current_payload, timeout=180)
                 response.raise_for_status()
                 st.session_state["mindgap_result"] = {
@@ -444,7 +473,19 @@ if st.button("Generate graph and Summary", type="primary"):
             with st.expander("Technical details"):
                 st.caption(f"{type(e).__name__}: {str(e)[:1000]}")
 
-if "mindgap_result" in st.session_state and current_payload == st.session_state["mindgap_result"].get("payload") and compare == st.session_state["mindgap_result"].get("compare"):
+# Drop the previous response immediately when the current selection changes.
+# This prevents old charts and narrative from appearing under new filters,
+# including when the new selection returns no matching records.
+if "mindgap_result" in st.session_state:
+    saved_result = st.session_state["mindgap_result"]
+    if (
+        current_payload != saved_result.get("payload")
+        or compare != saved_result.get("compare")
+    ):
+        del st.session_state["mindgap_result"]
+        st.info("Filters changed. Generate graph and Summary to view results for this selection.")
+
+if "mindgap_result" in st.session_state:
     saved = st.session_state["mindgap_result"]
     answer = saved["answer"]
     payload = saved["payload"]
@@ -452,9 +493,6 @@ if "mindgap_result" in st.session_state and current_payload == st.session_state[
     result_unit = payload["data_unit"]
     result_question = payload["question"]
     scope_id = str(abs(hash(json.dumps(payload, sort_keys=True))))
-    if current_payload != payload or compare != result_compare:
-        st.info("Showing the results from the last generated filters. Select Generate graph and Summary to refresh them.")
-
     d = pd.DataFrame(answer["analysis"]["summary_by_location_and_year"])
     if not d.empty:
         d["Compare"] = (
@@ -478,13 +516,32 @@ if "mindgap_result" in st.session_state and current_payload == st.session_state[
     records_with_values = coverage.get("records_with_numeric_values", retrieval.get("rows_with_values"))
     records_missing_values = coverage.get("records_missing_numeric_values", retrieval.get("rows_missing_values"))
 
+    st.markdown('<div class="stage-label">02 — Understand the data</div>', unsafe_allow_html=True)
+    st.markdown("### A. Your Exploration")
+    population_text = ", ".join(payload.get("demographic_groups", [])) or "All selected groups"
+    category_text = ", ".join(payload.get("demographic_categories", [])) or "Selected population"
+    exploration_columns = st.columns([1.8, 1, 1.15, 1.35])
+    exploration_items = [
+        ("Indicator", f"{result_question} · {payload['estimate_type']}"),
+        ("Years", f"{payload['start_year']}–{payload['end_year']}"),
+        ("Location", ", ".join(payload.get("locations", [])) or "No location selected"),
+        ("Comparison group", f"{category_text}: {population_text} · compared by {result_compare}"),
+    ]
+    for column, (label, value) in zip(exploration_columns, exploration_items):
+        with column:
+            with st.container(border=True):
+                st.caption(label)
+                st.write(value)
+
     if d.empty:
         if retrieval.get("matching_rows", 0):
-            st.warning("Matching CDC records were found, but none contain numeric values to graph.")
+            st.markdown("### No numeric estimates to graph")
+            st.info("Matching CDC records were found, but none contain numeric values for this selection.")
         else:
-            st.warning("No CDC rows match these filters. Please edit the filters and try again.")
+            st.markdown("### No matching data found")
+            st.info("No CDC records match your current filter selections. Try adjusting the year, location, population group, or indicator.")
     else:
-        st.markdown("### 1. Results graph")
+        st.markdown("### Comparison chart")
         x = "Compare" if result_compare == "Year" else "Year"
         color = None if result_compare == "Year" else "Compare"
         fig = px.bar(
@@ -559,17 +616,47 @@ if "mindgap_result" in st.session_state and current_payload == st.session_state[
                         f"{abs(difference):.1f} {unit_name} {direction} {peer['Compare']} in {int(selected_row['Year'])}."
                     )
 
-    st.markdown("### 2. Public Health Insights")
+    st.markdown("### B. What Stands Out?")
     insights = build_public_health_insights(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
-    render_public_health_insights(insights)
+    with st.container(border=True):
+        render_public_health_insights(insights)
+    st.markdown("### C. What Does This Mean?")
+    st.caption(
+        "These are population-level estimates for the selected groups and period. "
+        "They describe observed patterns; they do not explain causes, predict future outcomes, or represent every individual's experience."
+    )
     recommendations = build_recommended_next_steps(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
 
-    st.markdown("### 3. Data coverage")
+    st.markdown("### Data coverage")
     observed_by_location = quality.get("years_by_location", {}) or {}
+    selected_years = list(range(int(payload["start_year"]), int(payload["end_year"]) + 1))
+    if selected_years and payload.get("locations"):
+        observed_year_sets = {
+            location: set(observed_by_location.get(location, []) or [])
+            for location in payload["locations"]
+        }
+        missing_year_sets = {
+            location: set(missing_by_location.get(location, []) or [])
+            for location in payload["locations"]
+        }
+        availability_rows = []
+        for location in payload["locations"]:
+            row = {"Location": location}
+            for year in selected_years:
+                if year in observed_year_sets[location]:
+                    row[str(year)] = "Available"
+                elif year in missing_year_sets[location]:
+                    row[str(year)] = "Missing"
+                else:
+                    row[str(year)] = "Not reported"
+            availability_rows.append(row)
+        st.caption("Year availability for the selected locations. Missing estimates remain unknown; they are not zero.")
+        st.dataframe(pd.DataFrame(availability_rows), use_container_width=True, hide_index=True)
+
     if missing_by_location:
         coverage_columns = st.columns(min(3, len(missing_by_location)))
         for i, location in enumerate(missing_by_location):
@@ -627,17 +714,8 @@ if "mindgap_result" in st.session_state and current_payload == st.session_state[
             )
             st.dataframe(review, use_container_width=True, hide_index=True)
 
-    st.markdown("### 4. Recommended Next Steps")
-    if recommendations:
-        for title, sentence in recommendations:
-            st.markdown(f"- **{title}:** {sentence}")
-    elif d.empty:
-        st.caption("No specific data-driven follow-up can be identified because no numeric estimates were returned.")
-    else:
-        st.caption("These results do not identify a specific trend, difference, or coverage gap for follow-up.")
-
-    st.markdown("### 5. Linear trend analysis")
-    st.caption("A scikit-learn linear regression is fitted separately for each comparison group: year is the input and annual mean value is the outcome. Positive and negative slopes describe upward and downward historical change; this is not a future prediction.")
+    st.markdown("### Linear trend analysis")
+    st.caption("Regression summarizes historical change separately for each comparison group. It describes the observed years and is not a forecast or evidence of cause.")
     if d.empty:
         st.info("A linear trend is unavailable because no numeric annual values were returned.")
     else:
@@ -656,6 +734,19 @@ if "mindgap_result" in st.session_state and current_payload == st.session_state[
                                   "Upward" if slope > 0.005 else "Downward" if slope < -0.005 else "Nearly flat")
         else:
             st.info("A linear trend needs observed values from more than one year.")
+
+    st.markdown('<div class="stage-label">03 — Identify what to investigate next</div>', unsafe_allow_html=True)
+    st.markdown("### D. Where Should You Look Next?")
+    st.markdown("#### Recommended Next Steps")
+    if recommendations:
+        for title, sentence in recommendations:
+            with st.container(border=True):
+                st.markdown(f"**{title}**")
+                st.write(sentence)
+    elif d.empty:
+        st.caption("No specific data-driven follow-up can be identified because no numeric estimates were returned.")
+    else:
+        st.caption("These results do not identify a specific trend, difference, or coverage gap for follow-up.")
 
 with st.expander("Limitations and methods"):
     st.write("Render runs the smolagents workflow with retrieval, coverage, and analysis tools. The summary is based on selected CDC records. Linear regression describes the historical slope; it is not a forecast. Missing values are not zero, and population indicators do not explain causes or provide medical advice.")
