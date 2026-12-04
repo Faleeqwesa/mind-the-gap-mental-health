@@ -716,10 +716,17 @@ if "mindgap_result" in st.session_state:
             st.dataframe(review, use_container_width=True, hide_index=True)
 
     # Linear trend analysis
-    st.markdown("### Linear Regression")
+      st.markdown("### Linear Regression")
+    st.write(
+        "Linear regression examines how mental health indicators have changed "
+        "over the observed years. It fits a straight line to the historical data "
+        "to estimate the average rate and direction of change for each comparison "
+        "group. This helps identify patterns, compare changes across locations "
+        "or populations, and highlight areas that may need further investigation."
+    )
     st.caption(
-        "Shows the average yearly change in each group, making it easier "
-        "to compare historical patterns and identify areas worth investigating."
+        "These results show historical patterns, not predictions of future outcomes "
+        "or explanations for why changes occurred."
     )
 
     if d.empty:
@@ -745,25 +752,35 @@ if "mindgap_result" in st.session_state:
                     with st.container(border=True):
                         st.markdown(f"**{name}**")
 
-                        # Keep the numerical slope prominent
-                        st.metric(
-                            label="Fitted slope",
-                            value=f"{slope:+.2f}",
-                            delta=(
-                                f"{'Increasing' if slope > 0.005 else 'Decreasing' if slope < -0.005 else 'Nearly unchanged'} · "
-                                f"{abs(slope):.2f} {slope_unit}"
-                            ),
-                            delta_color=(
-                                "normal" if slope > 0.005
-                                else "inverse" if slope < -0.005
-                                else "off"
-                            )
+                        st.markdown(
+                            f"<div style='font-size:1.8rem; font-weight:600; "
+                            f"color:var(--text-color); margin:0.15rem 0 0;'>"
+                            f"{slope:+.2f}</div>",
+                            unsafe_allow_html=True
+                        )
+
+                        st.caption(slope_unit)
+
+                        if slope > 0.005:
+                            direction = "↑ Increasing"
+                            color = "#16a34a"
+                        elif slope < -0.005:
+                            direction = "↓ Decreasing"
+                            color = "#dc2626"
+                        else:
+                            direction = "→ Nearly unchanged"
+                            color = "#64748b"
+
+                        st.markdown(
+                            f"<div style='font-size:0.85rem; font-weight:600; "
+                            f"color:{color}; margin-top:0.1rem;'>"
+                            f"{direction}</div>",
+                            unsafe_allow_html=True
                         )
         else:
             st.info(
                 "Linear regression needs observed numeric values from more than one year."
             )
-
     # Recommended next steps
     st.markdown(
         '<div class="stage-label">03 — Identify what to investigate next</div>',
