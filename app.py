@@ -757,25 +757,57 @@ if "mindgap_result" in st.session_state:
                 if slope > 0.005:
                     direction = "↑ Increasing"
                     color = "#15803d"
+                    status_bg = "#dcfce7"
                 elif slope < -0.005:
                     direction = "↓ Decreasing"
-                    color = "#dc2626"
+                    color = "#b91c1c"
+                    status_bg = "#fee2e2"
                 else:
                     direction = "→ Nearly unchanged"
-                    color = "#64748b"
+                    color = "#475569"
+                    status_bg = "#e2e8f0"
 
                 with slope_columns[i % 2]:
-                    with st.container(border=True):
-                        st.markdown(f"**{name}**")
-                        st.markdown(
-                            f"<h2 style='color:#1e3a8a; margin:0;'>{slope:+.2f}</h2>",
-                            unsafe_allow_html=True
-                        )
-                        st.caption(slope_unit)
-                        st.markdown(
-                            f"<span style='color:{color}; font-weight:600;'>{direction}</span>",
-                            unsafe_allow_html=True
-                        )
+                    st.markdown(
+                        f"""
+                        <div style="
+                            background-color: #eff6ff;
+                            border: 1px solid #bfdbfe;
+                            border-radius: 12px;
+                            padding: 18px 20px;
+                            margin: 5px 0 12px 0;
+                        ">
+                            <div style="
+                                color: #1e40af;
+                                font-size: 14px;
+                                font-weight: 650;
+                                margin-bottom: 12px;
+                            ">{name}</div>
+                            <div style="
+                                color: #172554;
+                                font-size: 32px;
+                                font-weight: 750;
+                                line-height: 1.2;
+                            ">{slope:+.2f}</div>
+                            <div style="
+                                color: #475569;
+                                font-size: 12px;
+                                margin-top: 5px;
+                            ">{slope_unit}</div>
+                            <div style="
+                                display: inline-block;
+                                background-color: {status_bg};
+                                color: {color};
+                                border-radius: 6px;
+                                padding: 5px 9px;
+                                margin-top: 13px;
+                                font-size: 12px;
+                                font-weight: 650;
+                            ">{direction}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         else:
             st.info(
