@@ -716,17 +716,27 @@ if "mindgap_result" in st.session_state:
             st.dataframe(review, use_container_width=True, hide_index=True)
 
     # Linear trend analysis
-    st.markdown("### Linear trend analysis")
+
+    st.markdown("### Linear Regression")
+    st.write(
+        "Linear regression helps identify how mental health indicators have changed "
+        "over time. It fits a straight line to the observed yearly data to estimate "
+        "the average direction and rate of change for each comparison group. "
+        "The goal is to make historical patterns easier to identify and compare "
+        "across locations or populations, helping highlight areas that may need "
+        "further attention."
+    )
     st.caption(
-        "Regression summarizes historical change separately for each comparison group. "
-        "It describes the observed years and is not a forecast or evidence of cause."
+        "How to read the results: An upward arrow indicates an increasing trend, "
+        "a downward arrow indicates a decreasing trend, and a value near zero "
+        "indicates little overall change. These trends describe historical data; "
+        "they do not predict future outcomes or explain why changes occurred."
     )
 
     if d.empty:
-        st.info("A linear trend is unavailable because no numeric annual values were returned.")
+        st.info("Linear regression is unavailable because no numeric annual values were returned.")
     else:
         slopes = {}
-
         for name, group in d.groupby("Compare"):
             if group["Year"].nunique() > 1:
                 slopes[str(name)] = LinearRegression().fit(
@@ -734,7 +744,7 @@ if "mindgap_result" in st.session_state:
                 ).coef_[0]
 
         if slopes:
-            slope_columns = st.columns(min(3, len(slopes)))
+            slope_columns = st.columns(2)
             slope_unit = (
                 "days per year"
                 if result_unit == "Number"
@@ -742,18 +752,27 @@ if "mindgap_result" in st.session_state:
             )
 
             for i, (name, slope) in enumerate(slopes.items()):
-                with slope_columns[i % len(slope_columns)]:
+                with slope_columns[i % 2]:
                     with st.container(border=True):
                         st.markdown(f"**{name}**")
+
+                        if slope > 0.005:
+                            direction = "Increasing"
+                        elif slope < -0.005:
+                            direction = "Decreasing"
+                        else:
+                            direction = "Nearly unchanged"
+
                         st.metric(
-                            "Fitted slope",
-                            f"{slope:+.2f} {slope_unit}",
-                            "Upward" if slope > 0.005
-                            else "Downward" if slope < -0.005
-                            else "Nearly flat"
+                            label="Historical direction",
+                            value=direction,
+                            delta=f"{slope:+.2f} {slope_unit}",
+                            delta_color="normal"
                         )
         else:
-            st.info("A linear trend needs observed values from more than one year.")
+            st.info(
+                "Linear regression needs observed numeric values from more than one year."
+            )
 
     # Recommended next steps
     st.markdown(
