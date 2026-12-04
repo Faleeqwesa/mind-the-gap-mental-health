@@ -330,12 +330,12 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>What it does?</h3>
-        <p>Allows users to filter CDC mental-health data, compare results, view trends, identify limitations and get a short summary.</p>
+        <p>Allows users to filter CDC mental health data, compare results, view trends, identify limitations and get a short summary.</p>
       </div>
 
       <div class="card">
         <h3>Who it's for?</h3>
-        <p>Public health professionals, researchers, and healthcare organizations exploring population level mental health trends.</p>
+        <p>Public health professionals and healthcare organizations exploring population level mental health trends.</p>
       </div>
 
       <div class="card">
@@ -388,9 +388,6 @@ footer {
     <p class="kicker section-kicker">03 · System Design</p>
     <h2>How it works</h2>
 
-<p class="intro">
-  The users provide filters through the interactive application to look at CDC mental health indicators. The Python code created an AI Agent workflow that retrieves the selected CDC data, checks data quality and coverage, and analyzes the results using three Python tools. The analyzed results are sent to a separate API to generate a summary. Additionally, scikit-learn linear regression calculates historical trends for the selected comparison groups. The application brings these outputs together through visualizations, data coverage information, and a summary to help users compare categories and understand changes over time.
-</p>
 
 <div class="workflow" aria-label="Application workflow">
 
@@ -481,10 +478,6 @@ footer {
       <li>Select a result in "Explore a data point" to see the estimate and its location, year, and population group. When available, it also shows how that value compares with the previous observed year and another selected group.</li>
       <li>See the "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and finally "Where Should You Look Next?" gives suggestions and recommended next steps based on the selected data.</li>
     </ol>
-    <div class="callout">
-      <strong>Example using the application:</strong>
-      For example, select "Average mentally unhealthy days among adults," choose "Crude Mean," set the years to 2019–2023, compare by location, and select North Carolina and the United States with the Overall population group. The 2023 estimates show 3.0 days for North Carolina and 3.3 days for the United States. The selected data has no 2022 estimate, so that missing year is shown rather than filled in as zero.
-    </div>
 
     <p>
       <a class="button" href="https://mind-the-gap-mental-health.streamlit.app/" target="_blank" rel="noopener">Link to interactive application</a>
@@ -539,13 +532,10 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I compared the explanation against each of the 20 questions. Each answer was marked pass or fail based on whether it correctly explained the data. In the interactive application, the user can see x/20 questions that passed. The AI Agent summaries passed 265 of 400 checks (66.25%). The filters-only baseline passed 180 of 400 checks (45%). The baseline gets credit for information available from the selected filters, but not details that need the CDC data to be analyzed.
+    I compared the explanation against each of the 20 questions. Each answer was marked pass or fail based on whether it correctly explained the data. In the interactive application, the user can see x/20 questions that passed.
   </p>
   <p>
-    The lowest-scoring scenario in the latest benchmark was A05, which passed 1 of 20 checks. It tested depression among Black, non-Hispanic adults in the United States from 2021–2023. This showed that the explanation still missed important details for at least one population-specific selection.
-  </p>
-  <p>
-    The Streamlit application also has an optional check that evaluates one explanation against the same 20 questions and shows which questions passed or failed. The full benchmark runs those checks across all 20 filter scenarios.
+    The lowest-scoring scenario in the latest benchmark was A05, which passed 1 of 20 checks. This proves that the explanations still can miss important details.
   </p>
 
   <h3>Improvements made</h3>
@@ -554,15 +544,6 @@ footer {
     <li>Expanded Data Coverage to show other missing data points, not just missing years. Including any missing CDC values compared to how many are recorded.</li>
   </ul>
   <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
-
-  <h3>Next steps from the benchmark</h3>
-  <ul>
-    <li>Look at the failed checks in A05 to see which population-specific details the explanation missed.</li>
-    <li>Use those failed checks to improve the explanation, then run the same 20 scenarios again and compare the results with the current score and filters-only baseline.</li>
-  </ul>
-  <p class="small">
-    The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">benchmark documentation</a> explains the test design, scoring criteria, limitations, and how to run it. The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">20 test scenarios</a> are also available. The results file and chart in the repository are from an earlier November 22 run, so they do not match the 66.25% result shown here. The matching results from the latest run still need to be added to the repository.
-  </p>
 </section>
 
   <section id="walkthrough">
@@ -582,7 +563,7 @@ footer {
         allowfullscreen>
       </iframe>
     </div>
-    <p><a href="https://drive.google.com/file/d/1SesvPrleTZqnpXZHBAKUqTPjeZYmJVaR/view" target="_blank" rel="noopener">Open the walkthrough video separately</a></p>
+    <p><a href="https://drive.google.com/file/d/1SesvPrleTZqnpXZHBAKUqTPjeZYmJVaR/view" target="_blank" rel="noopener">Link to the walkthrough video</a></p>
   </section>
 
   <section id="limits">
@@ -590,7 +571,7 @@ footer {
     <h2>Keep in mind</h2>
 
     <ul>
-      <li>Data availability varies by question, location, year, and categories</li>
+      <li>Data availability varies by question, location, year, and category.</li>
       <li>These are population level estimates, not information about an individual's mental health.</li>
       <li>Linear regression describes historical data; it does not predict the future.</li>
       <li>The explanations can leave out details, so users should review the data alongside the explanations.</li>
@@ -639,7 +620,7 @@ footer {
 </main>
 
 <footer>
-  <p><strong>Mind the Gap</strong> · DESIGNTK 530 · Fall 2026</p>
+  <p><strong>Mind the Gap</strong> · DESIGNTK 530 · Fall 2026 · Fatima Abdul Aleem</p>
 </footer>
 
 </body>
