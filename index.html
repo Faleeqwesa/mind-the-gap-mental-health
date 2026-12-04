@@ -309,7 +309,7 @@ footer {
   <div class="hero">
     <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Explore how population level mental health indicators vary by year, place, and population.</p>
+    <p class="lead">Explore how population level mental health indicators vary by year, place, and categories.</p>
     <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
   </div>
 </header>
@@ -322,7 +322,7 @@ footer {
 
     <p class="intro">
       The CDC Mental health data can be difficult to compare because information varies
-      across years, locations, and populations, and some groups have missing data.
+      across years, locations, and categories, and some groups have missing data.
       Mind the Gap brings CDC data into one interactive application where users
       can explore trends, compare groups, and identify gaps in available information.
     </p>
@@ -335,7 +335,7 @@ footer {
 
       <div class="card">
         <h3>Who it's for?</h3>
-        <p>Public health professionals, researchers, and healthcare organizations exploring population-level mental health trends.</p>
+        <p>Public health professionals, researchers, and healthcare organizations exploring population level mental health trends.</p>
       </div>
 
       <div class="card">
@@ -374,7 +374,7 @@ footer {
 
       <div class="card">
         <h3>Data limitations</h3>
-        <p>Not every question, location, or population has data for every year. Missing values are excluded from calculations rather than treated as zero.</p>
+        <p>Not every question, location, or category has data for every year. Missing values are excluded from calculations rather than treated as zero.</p>
       </div>
 
       <div class="card">
@@ -450,7 +450,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and population group. The “What Does This Mean?” section is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The “What Does This Mean?” section is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
@@ -460,7 +460,7 @@ footer {
 
       <div class="card">
         <h3>Guardrails</h3>
-        <p>Missing values are not treated as zero or included in calculations. The agent is instructed to use the selected CDC data, not make up values, and not make comparisons the data does not support. If there is not enough numeric data, the application explains that results cannot be calculated. If an API request fails, it displays an error instead of showing unsupported results, and clears old results when the filters change.</p>
+        <p>Missing values are not treated as zero or included in calculations. The AI Agent is instructed to use the selected CDC data, not make up values, and not make comparisons the data does not support. If the filters do not support the CDC values present an error message will show up telling the user to adjust the filters.</p>
       </div>
     </div>
 
@@ -471,30 +471,18 @@ footer {
     <p class="kicker section-kicker">04 · Application</p>
     <h2>Try Mind the Gap</h2>
 
-    <div class="callout">
-      <strong>Example interaction:</strong>
-      Select a mental health question, estimate type, year range, locations, and
-      demographic groups. The application displays the matching results,
-      visualizations, and an “What Does This Mean?” explanation.
+   <div class="callout">
+      <strong>Example using the application:</strong>
+      For example, select "Average mentally unhealthy days among adults," choose "Crude Mean," set the years to 2019 – 2023, compare by location, and select North Carolina and the United States with the Overall category group. The output will show that the 2023 estimates show 3.0 days for North Carolina and 3.3 days for the United States. The selected data has no 2022 estimate, so that missing year is shown rather than filled in as zero.
     </div>
-
-    <p>
-      The application includes an optional benchmarking check that evaluates the API explanation against 20 questions. It displays each question, the expected answer, and whether the response passed or failed.
-    </p>
-
-    
     <h3>How to use the application</h3>
     <ol>
-      <li>Start with the question cards at the top to decide whether you want to explore location differences, changes over time, population differences, or gaps in the data.</li>
+      <li>Start with figuring out what you want to explore with examples at the top of the interactive application: location differences, changes over time, category differences, or gaps in the data.</li>
       <li>Choose a CDC question and estimate type, set the year range, and select how you want to compare the results. The available filters adjust based on the selections.</li>
-      <li>Select the locations and population groups, then generate the results. The application displays a bar graph and the API explanation.</li>
-      <li>Select a result in "Explore a data point" to see the estimate and its location, year, and population group. When available, it also shows how that value compares with the previous observed year and another selected group.</li>
-      <li>Use "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and "Where Should You Look Next?" gives suggestions based on the selected data.</li>
+      <li>The application displays a bar graph.</li>
+      <li>Select a result in "Explore a data point" to see how that value compares with the previous observed year/s and another selected group.</li>
+      <li>See the "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and finally "Where Should You Look Next?" gives suggestions and recommended next steps based on the selected data.</li>
     </ol>
-    <div class="callout">
-      <strong>Example using the application:</strong>
-      For example, select "Average mentally unhealthy days among adults," choose "Crude Mean," set the years to 2019–2023, compare by location, and select North Carolina and the United States with the Overall population group. The 2023 estimates show 3.0 days for North Carolina and 3.3 days for the United States. The selected data has no 2022 estimate, so that missing year is shown rather than filled in as zero.
-    </div>
 
     <p>
       <a class="button" href="https://mind-the-gap-mental-health.streamlit.app/" target="_blank" rel="noopener">Link to interactive application</a>
@@ -522,7 +510,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the API explanation explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to test how accurately the filters and data is explained. <p><b><small> This shown in the interactive application.</small></b></p>
   </p>
 <div class="stats">
     <div class="scorecard">
@@ -549,15 +537,15 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I compared the AI-API explanation against each of the 20 questions.
+    I compared the explanation against each of the 20 questions.
     Each answer was marked pass or fail based on whether it correctly
     explained the data. In the interactive application, the user can see x/20 questions that passed.
   </p>
     
   <h3>Improvements made</h3>
   <ul>
-    <li>Made the summaries clearer and easier to read by using more bullet points.</li>
-    <li>Expanded Data Coverage to show other missing data points, not just missing years.</li>
+    <li>Made the summaries clearer and easier to read. Turning it into the "What Does This Mean?" section.</li>
+    <li>Expanded Data Coverage to show other missing data points, not just missing years. Including any missing CDC values compared to how many are recorded.</li>
   </ul>
     <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
 
@@ -587,10 +575,10 @@ footer {
     <h2>Keep in mind</h2>
 
     <ul>
-      <li>Data availability varies by question, location, year, and population.</li>
-      <li>These are population-level estimates, not information about an individual's mental health.</li>
-      <li>Linear regression describes historical data; it does not establish causation.</li>
-      <li>The API explanation and the Python-generated interpretation can leave out details, so users should review the data alongside the explanations.</li>
+      <li>Data availability varies by question, location, year, and categories</li>
+      <li>These are population level estimates, not information about an individual's mental health.</li>
+      <li>Linear regression describes historical data; it does not perdict the future.</li>
+      <li>The explanations can leave out details, so users should review the data alongside the explanations.</li>
     </ul>
 
     <h3>Design Decisions I made</h3>
@@ -598,7 +586,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>Design decision 1: Filtering section</h3>
-        <p>I used filters instead of a general text so users could choose the specific questions, years, locations, and populations they wanted to compare without the possibility of selecting filters that do not exist in the dataset. I did by making sure the interactive application has only filtering options that adjust based on the previous filter selected.</p>
+        <p>I used filters instead of a general text so users could choose the specific questions, years, locations, and categories they wanted to compare without the possibility of selecting filters that do not exist in the dataset. I did by making sure the interactive application has only filtering options that adjust based on the previous filter selected.</p>
       </div>
 
       <div class="card">
@@ -609,9 +597,9 @@ footer {
 
     <div class="callout">
       <strong>Feedback from December 2:</strong>
-      The feedback was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job explaining the data and what users could look at next.
-      <p><strong>Changes I made:</strong> I added question cards and steps to make the goal of the application clearer. I also separated "What Does This Mean?" from Data Coverage, added a way to inspect individual data points, made Linear Regression easier to understand, and added "Where Should You Look Next?" with suggestions based on the results.</p>
-      <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health professionals and researchers, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further.</p>
+      The feedback I received was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job at explaining the data and what users could look at next.
+      <p><strong>Changes I made:</strong> I added exmaple questions to explore at the beginning of the interactive application to make the goal of the application clearer. I also turned the general summary into a "What Does This Mean?" to have simple suammry of what the bar graph is showing rather than tons of not needed data. As well as added a way to explore individual data points if the users wants to see each value in more detail. Finally I added a "Where Should You Look Next?" with suggestions based on the results to have a clear next steps and recommendations section for the user to have a better outcome to see what may need futher research or support.</p>
+      <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health and healthcare professionals, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further in a simple interactive application.</p>
     </div>
   </section>
   <section id="resources">
