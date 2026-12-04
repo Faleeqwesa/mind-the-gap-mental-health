@@ -733,21 +733,32 @@ if "mindgap_result" in st.session_state:
         st.info("Linear regression is unavailable because no numeric annual values were returned.")
     else:
         slopes = {}
+
         for name, group in d.groupby("Compare"):
             if group["Year"].nunique() > 1:
                 slopes[str(name)] = LinearRegression().fit(
                     group[["Year"]], group["Value"]
                 ).coef_[0]
+
+        if slopes:
+            slope_unit = (
+                "days per year"
+                if result_unit == "Number"
+                else "percentage points per year"
+            )
+
+            slope_columns = st.columns(2)
+
             for i, (name, slope) in enumerate(slopes.items()):
                 if slope > 0.005:
-                    direction = "🟢 ↑ Increasing"
-                    color = "green"
+                    direction = "↑ Increasing"
+                    color = "#16a34a"
                 elif slope < -0.005:
-                    direction = "🔴 ↓ Decreasing"
-                    color = "red"
+                    direction = "↓ Decreasing"
+                    color = "#dc2626"
                 else:
                     direction = "→ Nearly unchanged"
-                    color = "gray"
+                    color = "#64748b"
 
                 with slope_columns[i % 2]:
                     st.markdown(f"**{name}**")
@@ -756,16 +767,11 @@ if "mindgap_result" in st.session_state:
                         unsafe_allow_html=True
                     )
                     st.caption(slope_unit)
-                    st.markdown(f":{color}[**{direction}**]")
+                    st.markdown(
+                        f"<span style='color:{color}; font-weight:600;'>{direction}</span>",
+                        unsafe_allow_html=True
+                    )
                     st.divider()
-        if slopes:
-            slope_columns = st.columns(2)
-            slope_unit = (
-                "days per year"
-                if result_unit == "Number"
-                else "percentage points per year"
-            )
-
 
         else:
             st.info(
