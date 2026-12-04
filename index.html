@@ -309,7 +309,7 @@ footer {
   <div class="hero">
     <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Explore how population level mental health indicators vary by year, place, and categories.</p>
+    <p class="lead">Explore how population-level mental health indicators vary by year, place, and population groups.</p>
     <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
   </div>
 </header>
@@ -321,7 +321,7 @@ footer {
     <h2>A clearer view of mental health data</h2>
 
     <p class="intro">
-      The CDC Mental health data can be difficult to compare because information varies
+      CDC mental health data can be difficult to compare because information varies
       across years, locations, and categories, and some groups have missing data.
       Mind the Gap brings CDC data into one interactive application where users
       can explore trends, compare groups, and identify gaps in available information.
@@ -329,13 +329,13 @@ footer {
 
     <div class="grid">
       <div class="card">
-        <h3>What it does?</h3>
-        <p>Allows users to filter the CDC mental health data, compare results, view trends, identify limiations and see an explanation of the selected data.</p>
+        <h3>What it does</h3>
+        <p>Allows users to filter CDC mental health data, compare results, view trends, identify limitations, and understand the selected data.</p>
       </div>
 
       <div class="card">
         <h3>Who it's for?</h3>
-        <p>Public health professionals, researchers, and healthcare organizations exploring population level mental health trends.</p>
+        <p>Public health professionals, researchers, and healthcare organizations exploring population-level mental health trends.</p>
       </div>
 
       <div class="card">
@@ -379,7 +379,7 @@ footer {
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions can use different units and estimate types, so the application keeps those measures separate. Additionally, any comparison edits to only have filtering options that match that filter.</p>
+        <p>Questions can use different units and estimate types, so the application keeps those measures separate. The available comparison options also adjust based on the selected filters.</p>
       </div>
     </div>
   </section>
@@ -388,9 +388,6 @@ footer {
     <p class="kicker section-kicker">03 · System Design</p>
     <h2>How it works</h2>
    
-<div class="workflow" aria-label="Application workflow">
-
- 
 <div class="workflow" aria-label="Application workflow">
 
   <div class="step">
@@ -404,8 +401,8 @@ footer {
   <div class="step">
     <b>2 · Web Interface</b>
     <span>
-      The Streamlit collects user selections
-      and sends the filters to the Python.
+      The Streamlit interface collects user selections
+      and sends the filters to the Python API.
     </span>
   </div>
 
@@ -419,7 +416,7 @@ footer {
   <div class="step">
     <b>4 · LLM Summary</b>
     <span>
-      The API generates an explanation of the selected CDC data. The application’s “What Does This Mean?” section is generated separately with Python using the returned estimates.
+      The API generates an explanation of the selected CDC data for evaluation. The application’s “What Does This Mean?” section is generated separately with Python using the returned estimates.
     </span>
   </div>
 
@@ -451,7 +448,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API then generates an explanation that is evaluated by the benchmark. The “What Does This Mean?” section shown in the application is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API then generates an explanation that is evaluated separately. The “What Does This Mean?” section shown in the application is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
@@ -478,11 +475,11 @@ footer {
     </div>
     <h3>How to use the application</h3>
     <ol>
-      <li>Start with figuring out what you want to explore with examples at the top of the interactive application: location differences, changes over time, category differences, or gaps in the data.</li>
+      <li>Start by choosing what you want to explore using the examples at the top of the application: location differences, changes over time, category differences, or gaps in the data.</li>
       <li>Choose a CDC question and estimate type, set the year range, and select how you want to compare the results. The available filters adjust based on the selections.</li>
-      <li>The application displays a bar graph.</li>
+      <li>Review the bar graph to compare the selected results.</li>
       <li>Select a result in "Explore a data point" to see how that value compares with the previous observed year/s and another selected group.</li>
-      <li>See the "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and finally "Where Should You Look Next?" gives suggestions and recommended next steps based on the selected data.</li>
+      <li>Read "What Does This Mean?" to understand the patterns in the results, then check "Data Coverage" to see which years or records are missing. Linear Regression shows the historical direction of change, and "Where Should You Look Next?" gives suggestions based on the selected data.</li>
     </ol>
 
     <p>
@@ -590,7 +587,7 @@ footer {
     <ul>
       <li>Data availability varies by question, location, year, and categories</li>
       <li>These are population level estimates, not information about an individual's mental health.</li>
-      <li>Linear regression describes historical data; it does not perdict the future.</li>
+      <li>Linear regression describes historical data; it does not predict the future.</li>
       <li>The explanations can leave out details, so users should review the data alongside the explanations.</li>
     </ul>
 
@@ -599,20 +596,20 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>Design decision 1: Filtering section</h3>
-        <p>I used filters instead of a general text so users could choose the specific questions, years, locations, and categories they wanted to compare without the possibility of selecting filters that do not exist in the dataset. I did by making sure the interactive application has only filtering options that adjust based on the previous filter selected.</p>
+        <p>I used filters instead of a general text input so users could choose the specific questions, years, locations, and categories they wanted to compare. The available filtering options adjust based on the previous selections, so users only see options that match the data.</p>
       </div>
 
       <div class="card">
         <h3>Design decision 2: Missing Data</h3>
-        <p>I chose to display missing values and unavailable years in a bar graph instead of a line graph, so users can better understand the limits of the data. As well as listing any years missing. I did this by changing the code to create a bar graph instead and having a section stating if and what years are missing.</p>
+        <p>I chose a bar graph instead of a line graph so users can compare the available estimates without implying that missing years have values. The application also identifies which years or records are missing.</p>
       </div>
     </div>
 
     <div class="callout">
       <strong>Feedback from December 2:</strong>
-      The feedback I received was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job at explaining the data and what users could look at next.
-      <p><strong>Changes I made:</strong> I added exmaple questions to explore at the beginning of the interactive application to make the goal of the application clearer. I also turned the general summary into a "What Does This Mean?" to have simple suammry of what the bar graph is showing rather than tons of not needed data. As well as added a way to explore individual data points if the users wants to see each value in more detail. Finally I added a "Where Should You Look Next?" with suggestions based on the results to have a clear next steps and recommendations section for the user to have a better outcome to see what may need futher research or support.</p>
-      <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health and healthcare professionals, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further in a simple interactive application.</p>
+      The feedback I received was that the end goal needed to be clearer, the application felt too focused on filtering, and the summary needed to do a better job explaining the data and what users could look at next.
+      <p><strong>Changes I made:</strong> I added example questions at the beginning of the application to make the goal of the application clearer. I also turned the general summary into a "What Does This Mean?" section to give a simple explanation of what the bar graph is showing. I added a way to explore individual data points in more detail. Finally, I added "Where Should You Look Next?" with suggestions based on the results, so users have next steps for what may need further research or support.</p>
+      <p><strong>Design choice:</strong> I focused on making the interactions more useful for understanding and exploring the data. Since the application is for public health professionals and healthcare organizations, I wanted the features to help users compare results, see where data is missing, and decide what they may want to investigate further.</p>
     </div>
   </section>
   <section id="resources">
