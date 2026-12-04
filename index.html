@@ -460,7 +460,7 @@ footer {
   <h3>Linear Regression</h3>
   <p> The interactive application uses scikit-learn linear regression to analyze historical trends. This helps look at the question of how the selected mental health indicator has changed over time?</p>
   <p><small><b>This is shown in my interactive application.</b></small></p>
-  <p>The application uses Year as the input and the selected estimate as the value, then fits a straight line for each comparison group with more than one year of data. The slope shows the average change per year.</p>
+  <p>Year is the input and the selected estimate is the value. The application fits a straight line for each comparison group with more than one year of data, and the slope shows the average change per year.</p>
   <p>
     <small><b> This helps users understand the direction of a trend but does not establish causes or predict future outcomes.</b></small>
   </p>
@@ -489,8 +489,6 @@ footer {
       summary against 20 listed questions. It displays the question,
       expected answer, and whether each response passed or failed.
     </p>
-    <p><b>Example interaction:</b> Select "Depression among adults," use crude prevalence, and compare North Carolina with the United States from 2019 to 2023. The application shows the annual estimates, lets users inspect a value, explains the observed differences, and shows the available data and gaps.</p>
-
     <p>
       <a class="button" href="https://mind-the-gap-mental-health.streamlit.app/" target="_blank" rel="noopener">Link to interactive application</a>
     </p>
@@ -523,11 +521,11 @@ footer {
     <div class="scorecard">
       <div class="score-head">
         <strong>AI Agent summaries</strong>
-        <span class="score-num">79.75%</span>
+        <span class="score-num">66.25%</span>
       </div>
-      <p>319 of 400 checks passed</p>
+      <p>265 of 400 checks passed</p>
       <div class="track">
-        <div class="fill" style="width:79.75%"></div>
+        <div class="fill" style="width:66.25%"></div>
       </div>
     </div>
 
@@ -546,7 +544,7 @@ footer {
   <p>
     I used 20 different filter scenarios and checked each summary against 20 evaluation questions, for 400 checks total. Each answer was marked pass or fail based on whether it correctly explained the selected data. The checks look at the selected question, filters, values, years, missing data, and trends. In the interactive application, the user can see how many of the 20 questions passed for one summary.
   </p>
-  <p>The recorded run was completed November 22, 2026. The average was 15.95 out of 20 checks per summary, with a median response time of 10.735 seconds and a maximum of 13.429 seconds. One higher-scoring example was A05 (18/20), while A17 (12/20) showed how the checker can mark a no-numeric-estimate case down even when the summary correctly explains that no trend can be calculated. The benchmark is a check of how well the summary explains the returned data. It does not prove that the CDC data is clinically accurate or that the application can explain why a trend happened. The full test cases, scoring method, recorded results, and limitations are in <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">my benchmark documentation</a>.</p>
+  <p>The average score was 13.25 out of 20. The median response time was 1.211 seconds, the 95th percentile was 9.365 seconds, and the maximum was 23.066 seconds. One low-scoring case was A05, with 1/20 checks passed. The benchmark compares the AI Agent summary with a filters-only baseline and shows where the summary still needs improvement.</p>
     
   <h3>Improvements or next steps</h3>
   <ul>
@@ -600,7 +598,7 @@ footer {
       <div class="card">
         <h3>Design decision 2: Missing Data</h3>
         <p>I chose to display missing values and unavailable years in a bar graph instead of a line graph, so users can better understand the limits of the data. As well as listing any years missing. I did this by changing the code to create a bar graph instead and having a section stating if and what years are missing.</p>
-        <p>After feedback, I also made the summary shorter and separated the interpretation of the selected results from Data Coverage, so the user can understand what the data means without repeating the coverage information.</p>
+        <p>After feedback, I made the summary shorter and separated the interpretation of the selected results from Data Coverage.</p>
       </div>
     </div>
   </section>
@@ -619,7 +617,7 @@ footer {
          target="_blank" rel="noopener">
         CDC dataset and documentation
       </a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/prepare_dataset.py" target="_blank" rel="noopener">Dataset preparation code</a></li>
+    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/prepare_dataset.py" target="_blank" rel="noopener">Dataset preparation code</a> and <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/mental_health_cdi.csv" target="_blank" rel="noopener">prepared dataset</a></li>
     <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/README.md" target="_blank" rel="noopener">Setup instructions and dependencies</a></li>
     <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">Benchmark test cases</a> and <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/results.json" target="_blank" rel="noopener">recorded benchmark results</a></li>
     <li><b>AI Usage:</b> I used Codex to help create the Streamlit, and ChatGPT to help with the coding of the website. I also used notes from class and parts of my midterm project to help with this website.</li>
