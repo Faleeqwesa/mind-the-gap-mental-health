@@ -398,7 +398,7 @@ footer {
       calculates the annual estimates. Gemini uses that evidence to create a short
       explanation. Scikit-learn linear regression separately analyzes the selected
       annual estimates. Together, these results help users compare populations,
-      understand patterns, and identify gaps that may need further investigation.
+      understand patterns, and identify gaps that may need further investigation. The intended outcome is that a public-health user can decide which observed difference or data gap deserves a closer look, rather than only generating a filtered chart.
     </p>
 
     <div class="workflow" aria-label="Application workflow">
@@ -537,8 +537,8 @@ footer {
     
   <h3>Improvements or next steps</h3>
   <ul>
-    <li>Make summaries clearer and in a more bullet point format to make it easier to read.</li>
-    <li>In the data coverage include more than just the years missing, but also other data points if mising</li>
+    <li>Review the failed checks across the 20 scenarios to identify which facts or comparisons the AI Agent summary missed, then refine the workflow and rerun the same cases.</li>
+    <li>Add more difficult cases involving locations or population groups without matching records and records without numeric values, then compare the AI Agent and filters-only baseline using the same scoring criteria.</li>
   </ul>
     <p><b>What I learned:</b> The benchmarking showed me that while the summaries look like they match and explain what it should, benchmarking proved something at time could still be missing. The summary should not be taken without proof reading it.</p>
 
@@ -579,20 +579,23 @@ footer {
 
     <div class="grid">
       <div class="card">
-        <h3>Design decision 1: Making the end goal clearer</h3>
-        <p><strong>December 1:</strong> The application opened with the filters, so users had to work out what they could explore and what they were supposed to get from the results.</p>
-        <p><strong>December 2 feedback:</strong> The end goal was not clear enough, and the experience felt too much like filtering.</p>
-        <p><strong>December 3:</strong> I added the "What can the data tell us?" introduction, the four question cards, and numbered stages for exploring a question, understanding the data, and identifying what to investigate next. The filters are still there, but the page now explains what users can learn from them and what they can do with the results.</p>
+        <h3>Design decision 1: Dependent filtering</h3>
+        <p>I made the available filter options adjust based on the selections users have already made. This helps users choose compatible questions, estimate types, locations, and population groups instead of sorting through options that do not apply to their selected data.</p>
       </div>
 
       <div class="card">
-        <h3>Design decision 2: Helping users understand the results</h3>
-        <p><strong>December 1:</strong> The results focused on the graph and generated explanation, with less guidance for exploring an individual estimate and understanding data coverage.</p>
-        <p><strong>December 2 feedback:</strong> The summary was confusing, and the results needed to explain what the selected data means rather than repeat coverage information.</p>
-        <p><strong>December 3:</strong> I added the "Explore a data point" selector, which shows an estimate and compares it with the previous observed year and a same-year comparison. I separated "What Does This Mean?" from Data Coverage, added record and year-coverage details, made the regression slope easier to read, and added "Where Should You Look Next?" with follow-up based on the selected results.</p>
+        <h3>Design decision 2: Showing missing data</h3>
+        <p>I used the bar graph and Data Coverage section to make the available estimates and missing information visible. Missing values are not treated as zero, so users can see where information is unavailable rather than having gaps change the comparison.</p>
       </div>
     </div>
+
+    <div class="callout">
+      <h3>Feedback from December 2 and changes made</h3>
+      <p><strong>Feedback:</strong> The end goal was not clear, the interface felt too much like filtering, and the summary was confusing and did not clearly explain what the selected data meant. The feedback also called for a more engaging experience and a clearer direction for what users should look at next.</p>
+      <p><strong>Changes in the December 3 version:</strong> I added the introductory explanation, four question cards, and numbered stages so users can see what they are trying to explore and what to do with the results. I separated "What Does This Mean?" from Data Coverage, added the data-point inspector to compare an estimate with the previous observed year and another selected group, expanded coverage details to include record counts and missing numeric values, clarified the Linear Regression display, and added "Where Should You Look Next?" with follow-up suggestions based on the selected data.</p>
+    </div>
   </section>
+
   <section id="resources">
   <p class="kicker section-kicker">08 · Project Resources</p>
   <h2>Project materials</h2>
@@ -608,10 +611,6 @@ footer {
          target="_blank" rel="noopener">
         CDC dataset and documentation
       </a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/prepare_dataset.py" target="_blank" rel="noopener">Dataset preparation code</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/data/mental_health_cdi.csv" target="_blank" rel="noopener">Prepared dataset</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/README.md" target="_blank" rel="noopener">Setup instructions and dependencies</a></li>
-    <li><a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">Benchmark test cases</a></li>
     <li><b>AI Usage:</b> I used Codex to help create the Streamlit, and ChatGPT to help with the coding of the website. I also used notes from class and parts of my midterm project to help with this website.</li>
   </ul>
 </section>
