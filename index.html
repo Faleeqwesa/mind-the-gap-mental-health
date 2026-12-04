@@ -311,6 +311,10 @@ footer {
     <h1>Mind the Gap</h1>
     <p class="lead">Explore how mental health data changes by year, location, and population.</p>
     <p>I created an interactive application to help users compare CDC mental health data, look at trends, and see where information is missing.</p>
+    <p>
+      <a class="button" href="#app">Try the interactive application</a>
+      <a class="button" href="#walkthrough">Watch the walkthrough</a>
+    </p>
   </div>
 </header>
 
@@ -520,8 +524,8 @@ footer {
     
   <h3>Improvements or next steps</h3>
   <ul>
-    <li>Look at the questions the AI Agent got wrong and figure out what information it missed. Then make changes to the workflow and test it again.</li>
-    <li>Add more difficult questions for locations or population groups without matching records, and for records without numeric values. Then compare the AI Agent with the filters-only baseline using the same questions.</li>
+    <li>Review the failed checks to see what information the AI Agent missed. Use those results to make a targeted change to the workflow, then run the same evaluation again to see whether the answers improved.</li>
+    <li>Add more edge cases for missing years, locations or population groups without matching records, and records without numeric values. Test the AI Agent and filters-only baseline on the same cases to see whether the changes help with data gaps.</li>
   </ul>
     <p><b>What I learned:</b> The benchmark showed me that a summary can look correct but still leave out information. Testing it against the questions helped me find things I might not have noticed just by reading the summary. This showed me why it is important to check the summary against the data instead of assuming it is correct.</p>
 
@@ -576,6 +580,7 @@ footer {
       <h3>Feedback from December 2 and changes made</h3>
       <p><strong>Feedback:</strong> I was told that the end goal was not clear and that the application felt too much like filtering. The summary was also confusing and did not explain what the data meant or what users should look at next.</p>
       <p><strong>Changes I made:</strong> I added an explanation at the beginning, question cards, and numbered steps to help users understand what they can do in the application. I also separated "What Does This Mean?" from Data Coverage, added a way to look more closely at a data point, and made the Linear Regression results easier to understand. I added "Where Should You Look Next?" to give users ideas of what they can look into based on the results.</p>
+      <p><strong>Why I kept the interface focused:</strong> The feedback also suggested making the application more fun and interactive. I did not want to add playful features just for the sake of making it fun. The application is for public health professionals and researchers looking at mental health data. I wanted the experience to be clear and useful for their work, so I focused on helping them see what is missing, understand the results, and decide what to look into next.</p>
     </div>
   </section>
 
