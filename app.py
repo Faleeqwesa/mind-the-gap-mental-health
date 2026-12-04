@@ -1,3 +1,4 @@
+
 import os
 import json
 import math
@@ -443,7 +444,7 @@ if st.button("Generate graph and Summary", type="primary"):
             with st.expander("Technical details"):
                 st.caption(f"{type(e).__name__}: {str(e)[:1000]}")
 
-if "mindgap_result" in st.session_state:
+if "mindgap_result" in st.session_state and current_payload == st.session_state["mindgap_result"].get("payload") and compare == st.session_state["mindgap_result"].get("compare"):
     saved = st.session_state["mindgap_result"]
     answer = saved["answer"]
     payload = saved["payload"]
