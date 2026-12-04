@@ -748,35 +748,56 @@ if "mindgap_result" in st.session_state:
             )
 
             for i, (name, slope) in enumerate(slopes.items()):
+                if slope > 0.005:
+                    direction = "↑ Increasing"
+                    color = "#16a34a"
+                elif slope < -0.005:
+                    direction = "↓ Decreasing"
+                    color = "#dc2626"
+                else:
+                    direction = "→ Nearly unchanged"
+                    color = "#64748b"
+
                 with slope_columns[i % 2]:
-                    with st.container(border=True):
-                        st.markdown(f"**{name}**")
+                    st.markdown(
+                        f"""
+                        <div style="
+                            background: #ffffff;
+                            border: 1px solid #e2e8f0;
+                            border-radius: 8px;
+                            padding: 12px 16px;
+                            margin-bottom: 8px;
+                        ">
+                            <div style="
+                                color: #475569;
+                                font-size: 0.85rem;
+                                font-weight: 600;
+                                margin-bottom: 5px;
+                            ">{name}</div>
 
-                        st.markdown(
-                            f"<div style='font-size:1.8rem; font-weight:600; "
-                            f"color:var(--text-color); margin:0.15rem 0 0;'>"
-                            f"{slope:+.2f}</div>",
-                            unsafe_allow_html=True
-                        )
+                            <div style="
+                                color: #172554;
+                                font-size: 1.9rem;
+                                font-weight: 700;
+                                line-height: 1.1;
+                            ">{slope:+.2f}</div>
 
-                        st.caption(slope_unit)
+                            <div style="
+                                color: #64748b;
+                                font-size: 0.75rem;
+                                margin-top: 3px;
+                            ">{slope_unit}</div>
 
-                        if slope > 0.005:
-                            direction = "↑ Increasing"
-                            color = "#16a34a"
-                        elif slope < -0.005:
-                            direction = "↓ Decreasing"
-                            color = "#dc2626"
-                        else:
-                            direction = "→ Nearly unchanged"
-                            color = "#64748b"
-
-                        st.markdown(
-                            f"<div style='font-size:0.85rem; font-weight:600; "
-                            f"color:{color}; margin-top:0.1rem;'>"
-                            f"{direction}</div>",
-                            unsafe_allow_html=True
-                        )
+                            <div style="
+                                color: {color};
+                                font-size: 0.8rem;
+                                font-weight: 600;
+                                margin-top: 7px;
+                            ">{direction}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         else:
             st.info(
                 "Linear regression needs observed numeric values from more than one year."
