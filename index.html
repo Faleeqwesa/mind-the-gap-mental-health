@@ -417,9 +417,9 @@ footer {
   </div>
 
   <div class="step">
-    <b>4 · Data Interpretation</b>
+    <b>4 · LLM Summary</b>
     <span>
-      Python uses the returned CDC estimates to explain observed patterns in “What Does This Mean?” and generate recommended next steps.
+      The API generates an explanation of the selected CDC data. The application’s “What Does This Mean?” section is generated separately with Python using the returned estimates.
     </span>
   </div>
 
@@ -434,8 +434,9 @@ footer {
   <div class="step">
     <b>6 · Results & User Decisions</b>
     <span>
-      The application displays bar graphs, data coverage,
-      historical trends, the summary, and next steps.
+      The application displays a bar graph, data coverage,
+      a Python-generated interpretation, historical trends,
+      and recommended next steps.
       Users can compare and decide which trends
       or data gaps need further exploration.
     </span>
@@ -450,7 +451,7 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The “What Does This Mean?” section is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
+        <p>The API workflow uses three tools. The first retrieves CDC records that match the selected filters, the second checks data quality and year coverage, and the third analyzes the results by location, year, and category group. The API then generates an explanation that is evaluated by the benchmark. The “What Does This Mean?” section shown in the application is generated separately with Python using the returned CDC estimates. It explains observed changes and differences in the selected data.</p>      </div>
 
       <div class="card">
   <h3>Linear Regression</h3>
@@ -510,7 +511,7 @@ footer {
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the filters and data is explained. <p><b><small> This shown in the interactive application.</small></b></p>
+    I tested the API-generated explanation across 20 different filter scenarios. Each scenario was checked against 20 questions, for 400 checks total. The questions check whether the explanation includes the selected question, unit, estimate type, filters, years, record counts, missing data, annual values, and trends.
   </p>
 <div class="stats">
     <div class="scorecard">
@@ -537,9 +538,13 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I compared the explanation against each of the 20 questions.
-    Each answer was marked pass or fail based on whether it correctly
-    explained the data. In the interactive application, the user can see x/20 questions that passed.
+    Each check was marked pass or fail for every scenario. The AI Agent explanation passed 265 of 400 checks (66.25%). The filters-only baseline passed 180 of 400 checks (45%), receiving credit for information available from the selected filters but not details that require analyzing the CDC data.
+  </p>
+  <p>
+    The lowest-scoring scenario in the latest benchmark was A05, which passed 1 of 20 checks. It tested depression among Black, non-Hispanic adults in the United States from 2021–2023. This showed that the explanation still missed important details for at least one population-specific selection.
+  </p>
+  <p>
+    The Streamlit application also has an optional check that evaluates one generated explanation against the same 20 questions and displays the individual results. The full benchmark runs those checks across all 20 filter scenarios.
   </p>
     
   <h3>Improvements made</h3>
@@ -548,6 +553,14 @@ footer {
     <li>Expanded Data Coverage to show other missing data points, not just missing years. Including any missing CDC values compared to how many are recorded.</li>
   </ul>
     <p><b>What I learned:</b> The benchmarking showed me that an explanation can sound like it covers the selected data but still leave out important details. The results need to be checked against the actual CDC data.</p>
+  <h3>Next steps from the benchmark</h3>
+  <ul>
+    <li>Review the failed checks in A05 to identify which population-specific details the explanation missed.</li>
+    <li>Use those failed checks to improve the explanation, then rerun the same 20 scenarios and compare the results with the current score and filters-only baseline.</li>
+  </ul>
+  <p class="small">
+    The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/BENCHMARK.md" target="_blank" rel="noopener">benchmark documentation</a> explains the test design, scoring criteria, limitations, and reproduction steps. The <a href="https://github.com/Faleeqwesa/mind-the-gap-mental-health/blob/main/benchmark/cases.json" target="_blank" rel="noopener">20 test scenarios</a> are also available. The committed results file and chart are from an earlier November 22 run, so they do not match the 66.25% result shown here. The matching raw results from the latest run still need to be added to the repository.
+  </p>
 
 </section>
 
