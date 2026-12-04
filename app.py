@@ -766,10 +766,10 @@ if "mindgap_result" in st.session_state:
                             direction = "→ Nearly unchanged"
 
                         st.metric(
-                            label="Historical direction",
+                            label=slope_unit,
                             value=direction,
-                            delta=f"{slope:+.2f} {slope_unit}",
-                            delta_color="normal"
+                            delta=f"{slope:+.2f}",
+                            delta_color="off"
                         )
 
         else:
