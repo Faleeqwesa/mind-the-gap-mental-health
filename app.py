@@ -643,64 +643,51 @@ if "mindgap_result" in st.session_state:
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
 
-    st.markdown("### Data coverage")
- observed_by_location = quality.get("years_by_location", {}) or {}
-    selected_years = list(range(int(payload["start_year"]), int(payload["end_year"]) + 1))
-    if selected_years and payload.get("locations"):
-        observed_year_sets = {
-            location: set(observed_by_location.get(location, []) or [])
-            for location in payload["locations"]
-        }
-        missing_year_sets = {
-            location: set(missing_by_location.get(location, []) or [])
-            for location in payload["locations"]
-        }
-        availability_rows = []
-        for location in payload["locations"]:
-            row = {"Location": location}
-            for year in selected_years:
-                if year in observed_year_sets[location]:
-                    row[str(year)] = "Available"
-                elif year in missing_year_sets[location]:
-                    row[str(year)] = "Missing"
+st.markdown("### Data coverage")
+
+observed_by_location = quality.get("years_by_location", {}) or {}
+
+if payload.get("locations"):
+    coverage_locations = payload["locations"]
+    coverage_columns = st.columns(min(3, len(coverage_locations)))
+
+    for i, location in enumerate(coverage_locations):
+        with coverage_columns[i % len(coverage_columns)]:
+            with st.container(border=True):
+                st.markdown(f"**{location}**")
+
+                missing_years = sorted(missing_by_location.get(location) or [])
+                observed_years = sorted(observed_by_location.get(location) or [])
+
+                if missing_years:
+                    st.warning("Missing years: " + ", ".join(map(str, missing_years)))
+                elif observed_years:
+                    st.success("No missing years in the selected period.")
                 else:
-                    row[str(year)] = "Not reported"
-            availability_rows.append(row)
-        st.caption("Year availability for the selected locations. Missing estimates remain unknown; they are not zero.")
-        st.dataframe(pd.DataFrame(availability_rows), use_container_width=True, hide_index=True)
-    if missing_by_location:
-        coverage_columns = st.columns(min(3, len(missing_by_location)))
-        for i, location in enumerate(missing_by_location):
-            with coverage_columns[i % len(coverage_columns)]:
-                with st.container(border=True):
-                    st.markdown(f"**{location}**")
-                    missing_years = sorted(missing_by_location.get(location) or [])
-                    if missing_years:
-                        st.warning("Missing years: " + ", ".join(map(str, missing_years)))
-                    else:
-                        st.success("No missing years in the selected period.")
-                    observed_years = sorted(observed_by_location.get(location) or [])
-                    if observed_years:
-                        st.caption("Years with records: " + ", ".join(map(str, observed_years)))
-    else:
-        st.info("The service did not return year-coverage details for this selection.")
+                    st.info("Year coverage information is unavailable.")
 
-    if matching_records is not None:
-        coverage_columns = st.columns(3)
-        coverage_columns[0].metric("Matching CDC records", matching_records)
-        coverage_columns[1].metric("Records with numeric values", records_with_values if records_with_values is not None else "—")
-        coverage_columns[2].metric("Records missing numeric values", records_missing_values if records_missing_values is not None else "—")
+                if observed_years:
+                    st.caption("Years with records: " + ", ".join(map(str, observed_years)))
+else:
+    st.info("The service did not return year-coverage details for this selection.")
 
-    if missing_locations:
-        st.warning("Selected locations with no matching records for these filters: " + ", ".join(missing_locations))
-    if missing_groups:
-        st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
+if matching_records is not None:
+    coverage_columns = st.columns(3)
+    coverage_columns[0].metric("Matching CDC records", matching_records)
+    coverage_columns[1].metric("Records with numeric values", records_with_values if records_with_values is not None else "—")
+    coverage_columns[2].metric("Records missing numeric values", records_missing_values if records_missing_values is not None else "—")
 
-    observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
-    group_inventory = [
-        f"{category}: {', '.join(observed)}"
-        for category, observed in observed_groups.items() if observed
-    ]
+if missing_locations:
+    st.warning("Selected locations with no matching records for these filters: " + ", ".join(missing_locations))
+
+if missing_groups:
+    st.warning("Selected demographic groups with no matching records: " + ", ".join(missing_groups))
+
+observed_groups = coverage.get("observed_demographic_groups_by_category", {}) or {}
+group_inventory = [
+    f"{category}: {', '.join(observed)}"
+    for category, observed in observed_groups.items() if observed
+]
     if group_inventory:
         st.caption(
             "Demographic groups observed in this selected data scope: "
