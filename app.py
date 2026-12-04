@@ -738,7 +738,26 @@ if "mindgap_result" in st.session_state:
                 slopes[str(name)] = LinearRegression().fit(
                     group[["Year"]], group["Value"]
                 ).coef_[0]
+            for i, (name, slope) in enumerate(slopes.items()):
+                if slope > 0.005:
+                    direction = "🟢 ↑ Increasing"
+                    color = "green"
+                elif slope < -0.005:
+                    direction = "🔴 ↓ Decreasing"
+                    color = "red"
+                else:
+                    direction = "→ Nearly unchanged"
+                    color = "gray"
 
+                with slope_columns[i % 2]:
+                    st.markdown(f"**{name}**")
+                    st.markdown(
+                        f"<span style='font-size:30px; font-weight:700; color:#172554;'>{slope:+.2f}</span>",
+                        unsafe_allow_html=True
+                    )
+                    st.caption(slope_unit)
+                    st.markdown(f":{color}[**{direction}**]")
+                    st.divider()
         if slopes:
             slope_columns = st.columns(2)
             slope_unit = (
@@ -747,57 +766,7 @@ if "mindgap_result" in st.session_state:
                 else "percentage points per year"
             )
 
-            for i, (name, slope) in enumerate(slopes.items()):
-                if slope > 0.005:
-                    direction = "↑ Increasing"
-                    color = "#16a34a"
-                elif slope < -0.005:
-                    direction = "↓ Decreasing"
-                    color = "#dc2626"
-                else:
-                    direction = "→ Nearly unchanged"
-                    color = "#64748b"
 
-                with slope_columns[i % 2]:
-                    st.markdown(
-                        f"""
-                        <div style="
-                            background-color: #ffffff;
-                            border: 1px solid #dbeafe;
-                            border-radius: 10px;
-                            padding: 14px 16px;
-                            margin-bottom: 10px;
-                        ">
-                            <div style="
-                                color: #475569;
-                                font-size: 14px;
-                                font-weight: 600;
-                                margin-bottom: 6px;
-                            ">{name}</div>
-
-                            <div style="
-                                color: #172554;
-                                font-size: 30px;
-                                font-weight: 700;
-                                line-height: 1.2;
-                            ">{slope:+.2f}</div>
-
-                            <div style="
-                                color: #64748b;
-                                font-size: 12px;
-                                margin-top: 3px;
-                            ">{slope_unit}</div>
-
-                            <div style="
-                                color: {color};
-                                font-size: 13px;
-                                font-weight: 600;
-                                margin-top: 8px;
-                            ">{direction}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True
-                    )
         else:
             st.info(
                 "Linear regression needs observed numeric values from more than one year."
