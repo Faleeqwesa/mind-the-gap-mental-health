@@ -762,37 +762,37 @@ if "mindgap_result" in st.session_state:
                     st.markdown(
                         f"""
                         <div style="
-                            background: #ffffff;
-                            border: 1px solid #e2e8f0;
-                            border-radius: 8px;
-                            padding: 12px 16px;
-                            margin-bottom: 8px;
+                            background-color: #ffffff;
+                            border: 1px solid #dbeafe;
+                            border-radius: 10px;
+                            padding: 14px 16px;
+                            margin-bottom: 10px;
                         ">
                             <div style="
                                 color: #475569;
-                                font-size: 0.85rem;
+                                font-size: 14px;
                                 font-weight: 600;
-                                margin-bottom: 5px;
+                                margin-bottom: 6px;
                             ">{name}</div>
 
                             <div style="
                                 color: #172554;
-                                font-size: 1.9rem;
+                                font-size: 30px;
                                 font-weight: 700;
-                                line-height: 1.1;
+                                line-height: 1.2;
                             ">{slope:+.2f}</div>
 
                             <div style="
                                 color: #64748b;
-                                font-size: 0.75rem;
+                                font-size: 12px;
                                 margin-top: 3px;
                             ">{slope_unit}</div>
 
                             <div style="
                                 color: {color};
-                                font-size: 0.8rem;
+                                font-size: 13px;
                                 font-weight: 600;
-                                margin-top: 7px;
+                                margin-top: 8px;
                             ">{direction}</div>
                         </div>
                         """,
