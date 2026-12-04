@@ -716,7 +716,7 @@ if "mindgap_result" in st.session_state:
             st.dataframe(review, use_container_width=True, hide_index=True)
 
     # Linear trend analysis
-      st.markdown("### Linear Regression")
+    st.markdown("### Linear Regression")
     st.write(
         "Linear regression examines how mental health indicators have changed "
         "over the observed years. It fits a straight line to the historical data "
