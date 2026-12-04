@@ -101,6 +101,61 @@ def build_public_health_insights(
                     f"Within {name}, the estimate changed from {format_value(annual_values[years[0]], unit)} "
                     f"in {years[0]} to {format_value(annual_values[years[-1]], unit)} in {years[-1]}."
                 )
+    elif len(series) > 2:
+        pairs = []
+        names = list(series)
+        for index, first_name in enumerate(names):
+            for second_name in names[index + 1:]:
+                shared_years = sorted(
+                    set(series[first_name]) & set(series[second_name])
+                )
+                if shared_years:
+                    latest_year = shared_years[-1]
+                    latest_gap = abs(
+                        series[first_name][latest_year] - series[second_name][latest_year]
+                    )
+                    pairs.append((len(shared_years), latest_gap, first_name, second_name, shared_years))
+
+        if pairs:
+            _, _, first_name, second_name, shared_years = max(pairs)
+            first_year, last_year = shared_years[0], shared_years[-1]
+            first_start, first_end = series[first_name][first_year], series[first_name][last_year]
+            second_start, second_end = series[second_name][first_year], series[second_name][last_year]
+            gap_start = abs(first_start - second_start)
+            gap_end = abs(first_end - second_end)
+            first_direction = "increased" if first_end - first_start > 0.05 else "decreased" if first_end - first_start < -0.05 else "remained about the same"
+            second_direction = "increased" if second_end - second_start > 0.05 else "decreased" if second_end - second_start < -0.05 else "remained about the same"
+            if gap_end < gap_start - 0.05:
+                gap_description = f"The difference narrowed from {gap_start:.1f} to {gap_end:.1f} {value_unit}."
+            elif gap_end > gap_start + 0.05:
+                gap_description = f"The difference widened from {gap_start:.1f} to {gap_end:.1f} {value_unit}."
+            else:
+                gap_description = f"The difference remained about {gap_end:.1f} {value_unit}."
+
+            sentences.append(
+                f"Among the selected series with the most overlapping years, {first_name} {first_direction} "
+                f"from {format_value(first_start, unit)} to {format_value(first_end, unit)} and "
+                f"{second_name} {second_direction} from {format_value(second_start, unit)} to "
+                f"{format_value(second_end, unit)} between {first_year} and {last_year}. "
+                f"{gap_description} These observed estimates do not explain why they changed."
+            )
+        else:
+            sentences.append(
+                "No two selected series share a year with numeric estimates, so a direct comparison is not supported."
+            )
+
+        series_changes = []
+        for name, annual_values in series.items():
+            years = sorted(annual_values)
+            if len(years) > 1 and (not pairs or name not in (first_name, second_name)):
+                change = annual_values[years[-1]] - annual_values[years[0]]
+                series_changes.append((abs(change), name, years, annual_values))
+        if series_changes:
+            _, name, years, annual_values = max(series_changes, key=lambda item: item[0])
+            sentences.append(
+                f"For {name}, the estimate changed from {format_value(annual_values[years[0]], unit)} "
+                f"in {years[0]} to {format_value(annual_values[years[-1]], unit)} in {years[-1]}."
+            )
     elif series:
         series_changes = []
         for name, annual_values in series.items():
@@ -145,34 +200,8 @@ def build_public_health_insights(
     if not sentences:
         sentences.append("No numeric estimates were returned for this selection, so a trend or direct comparison cannot be assessed.")
 
-    limitation_parts = []
-    year_gaps = [
-        f"{location}: {', '.join(map(str, sorted(years_missing)))}"
-        for location, years_missing in (missing_by_location or {}).items()
-        if years_missing
-    ]
-    if year_gaps:
-        limitation_parts.append("missing years (" + "; ".join(year_gaps[:3]) + ")")
-    if missing_locations:
-        limitation_parts.append("locations without matching records (" + ", ".join(missing_locations[:3]) + ")")
-    if missing_groups:
-        limitation_parts.append("groups without matching records (" + ", ".join(missing_groups[:3]) + ")")
-    if records_missing_values is not None and records_missing_values > 0:
-        limitation_parts.append(f"{records_missing_values} matching records without numeric values")
-
-    if limitation_parts:
-        sentences.append(
-            "Coverage is incomplete for " + "; ".join(limitation_parts)
-            + "; missing values are not treated as zero."
-        )
-    elif missing_by_location and not year_gaps:
-        sentences.append(
-            "No missing years were reported for this selection; the estimates remain descriptive and do not establish cause."
-        )
-    else:
-        sentences.append(
-            "Coverage details may be incomplete; these population-level estimates do not establish cause or individual need."
-        )
+    # Coverage details are shown in their own section below so this remains
+    # an interpretation of the selected estimates, not a second coverage report.
     return " ".join(sentences)
 
 
@@ -199,7 +228,7 @@ def build_recommended_next_steps(
             direction = "increase" if largest_change > 0 else "decrease"
             recommendations.append((
                 f"Investigate the {direction} in {largest_change_name}",
-                f"Explore what factors or related mental-health measures may align with the {abs(largest_change):.1f} {value_unit} {direction} from {first_year} to {last_year}; these estimates show a change but cannot identify its drivers.",
+                f"Explore what factors or related mental-health measures may align with an {direction} of {abs(largest_change):.1f} {value_unit} from {first_year} to {last_year}; these estimates show a change but cannot identify its drivers.",
             ))
 
         if len(common_years) >= 2:
@@ -264,7 +293,7 @@ def build_recommended_next_steps(
                 direction = "increase" if change > 0 else "decrease"
                 recommendations.append((
                     f"Investigate the {direction} in {name}",
-                    f"Explore what factors or related mental-health measures may align with the {abs(change):.1f} {value_unit} {direction} from {years[0]} to {years[-1]}; the observed estimates cannot identify its cause.",
+                    f"Explore what factors or related mental-health measures may align with an {direction} of {abs(change):.1f} {value_unit} from {years[0]} to {years[-1]}; the observed estimates cannot identify its cause.",
                 ))
 
     year_gaps = [
@@ -451,7 +480,7 @@ if st.button("Generate graph and Summary", type="primary"):
         st.warning("Select at least one location and group.")
     else:
         try:
-            with st.spinner("Retrieving CDC data, checking coverage, and preparing your summary…"):
+            with st.spinner("Mind the Gap is retrieving and checking CDC Data…"):
                 response = requests.post(f"{API}/analyze", json=current_payload, timeout=180)
                 response.raise_for_status()
                 st.session_state["mindgap_result"] = {
@@ -517,22 +546,6 @@ if "mindgap_result" in st.session_state:
     records_missing_values = coverage.get("records_missing_numeric_values", retrieval.get("rows_missing_values"))
 
     st.markdown('<div class="stage-label">02 — Understand the data</div>', unsafe_allow_html=True)
-    st.markdown("### A. Your Exploration")
-    population_text = ", ".join(payload.get("demographic_groups", [])) or "All selected groups"
-    category_text = ", ".join(payload.get("demographic_categories", [])) or "Selected population"
-    exploration_columns = st.columns([1.8, 1, 1.15, 1.35])
-    exploration_items = [
-        ("Indicator", f"{result_question} · {payload['estimate_type']}"),
-        ("Years", f"{payload['start_year']}–{payload['end_year']}"),
-        ("Location", ", ".join(payload.get("locations", [])) or "No location selected"),
-        ("Comparison group", f"{category_text}: {population_text} · compared by {result_compare}"),
-    ]
-    for column, (label, value) in zip(exploration_columns, exploration_items):
-        with column:
-            with st.container(border=True):
-                st.caption(label)
-                st.write(value)
-
     if d.empty:
         if retrieval.get("matching_rows", 0):
             st.markdown("### No numeric estimates to graph")
@@ -616,16 +629,15 @@ if "mindgap_result" in st.session_state:
                         f"{abs(difference):.1f} {unit_name} {direction} {peer['Compare']} in {int(selected_row['Year'])}."
                     )
 
-    st.markdown("### B. What Stands Out?")
+    st.markdown("### What Does This Mean?")
     insights = build_public_health_insights(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
     )
     with st.container(border=True):
         render_public_health_insights(insights)
-    st.markdown("### C. What Does This Mean?")
     st.caption(
-        "These are population-level estimates for the selected groups and period. "
-        "They describe observed patterns; they do not explain causes, predict future outcomes, or represent every individual's experience."
+        "These population-level estimates describe observed patterns, not causes or predictions. "
+        "See Data Coverage for missing or unavailable records."
     )
     recommendations = build_recommended_next_steps(
         d, result_unit, missing_by_location, missing_locations, missing_groups, records_missing_values
@@ -736,7 +748,7 @@ if "mindgap_result" in st.session_state:
             st.info("A linear trend needs observed values from more than one year.")
 
     st.markdown('<div class="stage-label">03 — Identify what to investigate next</div>', unsafe_allow_html=True)
-    st.markdown("### D. Where Should You Look Next?")
+    st.markdown("### Where Should You Look Next?")
     st.markdown("#### Recommended Next Steps")
     if recommendations:
         for title, sentence in recommendations:
