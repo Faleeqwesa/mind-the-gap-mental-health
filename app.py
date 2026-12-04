@@ -717,6 +717,7 @@ if "mindgap_result" in st.session_state:
 
     # Linear trend analysis
     st.markdown("### Linear Regression")
+
     st.write(
         "Linear regression examines how mental health indicators have changed "
         "over the observed years. It fits a straight line to the historical data "
@@ -724,13 +725,17 @@ if "mindgap_result" in st.session_state:
         "group. This helps identify patterns, compare changes across locations "
         "or populations, and highlight areas that may need further investigation."
     )
+
     st.caption(
         "These results show historical patterns, not predictions of future outcomes "
         "or explanations for why changes occurred."
     )
 
     if d.empty:
-        st.info("Linear regression is unavailable because no numeric annual values were returned.")
+        st.info(
+            "Linear regression is unavailable because no numeric annual values were returned."
+        )
+
     else:
         slopes = {}
 
@@ -750,28 +755,73 @@ if "mindgap_result" in st.session_state:
             slope_columns = st.columns(2)
 
             for i, (name, slope) in enumerate(slopes.items()):
+
                 if slope > 0.005:
                     direction = "↑ Increasing"
-                    color = "#16a34a"
+                    color = "#15803d"
+                    bg = "#f0fdf4"
+                    border_color = "#bbf7d0"
+
                 elif slope < -0.005:
                     direction = "↓ Decreasing"
                     color = "#dc2626"
+                    bg = "#fef2f2"
+                    border_color = "#fecaca"
+
                 else:
                     direction = "→ Nearly unchanged"
                     color = "#64748b"
+                    bg = "#f8fafc"
+                    border_color = "#e2e8f0"
 
                 with slope_columns[i % 2]:
-                    st.markdown(f"**{name}**")
                     st.markdown(
-                        f"<span style='font-size:30px; font-weight:700; color:#172554;'>{slope:+.2f}</span>",
+                        f"""
+                        <div style="
+                            background: {bg};
+                            border: 1px solid {border_color};
+                            border-radius: 12px;
+                            padding: 16px 18px;
+                            margin: 4px 0 12px 0;
+                        ">
+                            <div style="
+                                color: #334155;
+                                font-size: 14px;
+                                font-weight: 600;
+                                margin-bottom: 10px;
+                            ">
+                                {name}
+                            </div>
+
+                            <div style="
+                                color: #1e3a8a;
+                                font-size: 32px;
+                                font-weight: 700;
+                                line-height: 1.15;
+                            ">
+                                {slope:+.2f}
+                            </div>
+
+                            <div style="
+                                color: #64748b;
+                                font-size: 12px;
+                                margin-top: 4px;
+                            ">
+                                {slope_unit}
+                            </div>
+
+                            <div style="
+                                color: {color};
+                                font-size: 13px;
+                                font-weight: 650;
+                                margin-top: 12px;
+                            ">
+                                {direction}
+                            </div>
+                        </div>
+                        """,
                         unsafe_allow_html=True
                     )
-                    st.caption(slope_unit)
-                    st.markdown(
-                        f"<span style='color:{color}; font-weight:600;'>{direction}</span>",
-                        unsafe_allow_html=True
-                    )
-                    st.divider()
 
         else:
             st.info(
