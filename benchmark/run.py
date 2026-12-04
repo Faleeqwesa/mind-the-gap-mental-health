@@ -111,18 +111,18 @@ def main():
             record["summary"] = answer.get("explanation", "")
             evidence = {key: answer.get(key, {}) for key in ("retrieval", "quality", "analysis")}
             record["agent_evidence"] = evidence
-           evaluation = score_benchmark_summary(case["filters"], evidence, record["summary"])
-rows = evaluation["data_checks"]
+            evaluation = score_benchmark_summary(case["filters"], evidence, record["summary"])
+            rows = evaluation["data_checks"]
 
-record["summary_evaluation"] = {
-    "passed": sum(bool(row["pass"]) for row in rows),
-    "total": 20,
-    "filters_only_baseline": BASELINE,
-    "checks": [
-        {"id": row["id"], "pass": bool(row["pass"])}
-        for row in rows
-    ]
-}
+            record["summary_evaluation"] = {
+                "passed": sum(bool(row["pass"]) for row in rows),
+                "total": 20,
+                "filters_only_baseline": BASELINE,
+                "checks": [
+                    {"id": row["id"], "pass": bool(row["pass"])}
+                    for row in rows
+                ]
+            }
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
             record["http_status"] = getattr(exc, "code", None)
             record["response_seconds"] = round(time.perf_counter() - t0, 3)
