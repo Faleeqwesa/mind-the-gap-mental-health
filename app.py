@@ -644,7 +644,30 @@ if "mindgap_result" in st.session_state:
     )
 
     st.markdown("### Data coverage")
-
+ observed_by_location = quality.get("years_by_location", {}) or {}
+    selected_years = list(range(int(payload["start_year"]), int(payload["end_year"]) + 1))
+    if selected_years and payload.get("locations"):
+        observed_year_sets = {
+            location: set(observed_by_location.get(location, []) or [])
+            for location in payload["locations"]
+        }
+        missing_year_sets = {
+            location: set(missing_by_location.get(location, []) or [])
+            for location in payload["locations"]
+        }
+        availability_rows = []
+        for location in payload["locations"]:
+            row = {"Location": location}
+            for year in selected_years:
+                if year in observed_year_sets[location]:
+                    row[str(year)] = "Available"
+                elif year in missing_year_sets[location]:
+                    row[str(year)] = "Missing"
+                else:
+                    row[str(year)] = "Not reported"
+            availability_rows.append(row)
+        st.caption("Year availability for the selected locations. Missing estimates remain unknown; they are not zero.")
+        st.dataframe(pd.DataFrame(availability_rows), use_container_width=True, hide_index=True)
     if missing_by_location:
         coverage_columns = st.columns(min(3, len(missing_by_location)))
         for i, location in enumerate(missing_by_location):
