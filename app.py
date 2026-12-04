@@ -756,55 +756,23 @@ if "mindgap_result" in st.session_state:
             for i, (name, slope) in enumerate(slopes.items()):
                 if slope > 0.005:
                     direction = "↑ Increasing"
-                    color = "#22c55e"
+                    color = "#16a34a"
                 elif slope < -0.005:
                     direction = "↓ Decreasing"
-                    color = "#ef4444"
+                    color = "#dc2626"
                 else:
                     direction = "→ Nearly unchanged"
-                    color = "#94a3b8"
+                    color = "#64748b"
 
                 with slope_columns[i % 2]:
-                    st.markdown(
-                        f"""
-                        <div style="
-                            background: transparent;
-                            border: 1px solid rgba(96, 165, 250, 0.35);
-                            border-radius: 10px;
-                            padding: 16px 18px;
-                            margin: 5px 0 12px 0;
-                        ">
-                            <div style="
-                                color: inherit;
-                                font-size: 14px;
-                                font-weight: 650;
-                                margin-bottom: 10px;
-                            ">{name}</div>
-
-                            <div style="
-                                color: #60a5fa;
-                                font-size: 32px;
-                                font-weight: 750;
-                                line-height: 1.2;
-                            ">{slope:+.2f}</div>
-
-                            <div style="
-                                color: inherit;
-                                opacity: 0.7;
-                                font-size: 12px;
-                                margin-top: 5px;
-                            ">{slope_unit}</div>
-
-                            <div style="
-                                color: {color};
-                                font-size: 13px;
-                                font-weight: 650;
-                                margin-top: 12px;
-                            ">{direction}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True
-                    )
+                    with st.container(border=True):
+                        st.markdown(f"**{name}**")
+                        st.markdown(f"## {slope:+.2f}")
+                        st.caption(slope_unit)
+                        st.markdown(
+                            f"<span style='color:{color}; font-weight:600;'>{direction}</span>",
+                            unsafe_allow_html=True
+                        )
 
         else:
             st.info(
