@@ -309,8 +309,8 @@ footer {
   <div class="hero">
     <p class="kicker">DESIGNTK 530 · Fall 2026 · CDC Indicators</p>
     <h1>Mind the Gap</h1>
-    <p class="lead">Explore how population level mental health indicators vary by year, place, and population.</p>
-    <p>Compare CDC data, explore trends, and identify gaps in available information through an interactive application.</p>
+    <p class="lead">Explore how mental health data changes by year, location, and population.</p>
+    <p>I created an interactive application to help users compare CDC mental health data, look at trends, and see where information is missing.</p>
   </div>
 </header>
 
@@ -318,36 +318,32 @@ footer {
 
   <section id="project-overview">
     <p class="kicker section-kicker">01 · Project Overview</p>
-    <h2>A clearer view of mental health data</h2>
+    <h2>Looking at mental health data</h2>
 
     <p class="intro">
-      CDC mental health data can be difficult to compare because information varies
-      across years, locations, and populations, and some groups have missing data.
-      Mind the Gap helps public health users compare population-level mental health
-      indicators, understand what the selected results show, and decide which
-      differences or data gaps need further investigation.
+      I chose to focus on CDC mental health data because it can be difficult to compare information across years, locations, and populations. Some groups also have missing data. I created Mind the Gap to help users compare the data, understand what the results show, and see which differences or gaps may need more research.
     </p>
 
     <div class="grid">
       <div class="card">
         <h3>What it does</h3>
-        <p>Users select a CDC question and filters to compare results across years, locations, and populations. The application shows a bar graph, explains the selected results, identifies data coverage, and suggests where to look next.</p>
+        <p>Users can select a CDC question and filters to compare results across years, locations, and populations. The application shows a bar graph, explains the results, shows where data is missing, and gives suggestions for what to look at next.</p>
       </div>
 
       <div class="card">
-        <h3>Who it's for?</h3>
-        <p>Public health professionals, researchers, and healthcare organizations exploring population-level mental-health indicators.</p>
+        <h3>Who it's for</h3>
+        <p>Public health professionals, researchers, and healthcare organizations who want to look at population-level mental health data.</p>
       </div>
 
       <div class="card">
         <h3>Purpose</h3>
-        <p>The goal is to help users move from selecting CDC data to understanding a pattern or gap they can investigate further.</p>
+        <p>The goal is to help users understand what the data shows and identify differences or gaps that may need more research.</p>
       </div>
     </div>
 
     <div class="callout">
       <strong>Midterm --> Final project:</strong>
-      My midterm website explored mental-health trends in CDC data. Mind the Gap builds on that work by turning the data into an interactive application.
+      My midterm website looked at mental health trends in CDC data. I built on that work by turning it into an interactive application where users can explore and compare the data.
       <a href="https://faleeqwesa.github.io/530_Midtermproject_FatimaAleem/" target="_blank" rel="noopener">Link my midterm project website</a>.
     </div>
   </section>
@@ -366,21 +362,21 @@ footer {
         <h3>Dataset</h3>
         <ul>
           <li>21,883 records in the Mental Health subset</li>
-          <li>Five mental health questions</li>
+          <li>Five mental health-related questions</li>
           <li>Years 2019–2023</li>
           <li>Includes percentage and days estimates</li>
         </ul>
-        <p>The preparation script filters the full CDC dataset to the Mental Health topic and keeps the year, location, question, estimate type, unit, value, confidence limits, footnote, and demographic fields used by the application.</p>
+        <p>I used a preparation script to filter the full CDC dataset to the Mental Health topic. It keeps the year, location, question, estimate type, unit, value, confidence limits, footnote, and demographic information used in the application.</p>
       </div>
 
       <div class="card">
         <h3>Data limitations</h3>
-        <p>Not every question, location, or population has data for every year. Missing values are excluded from calculations rather than treated as zero.</p>
+        <p>Not every question, location, or population has data for every year. I made sure missing values are not treated as zero in the calculations.</p>
       </div>
 
       <div class="card">
         <h3>Comparisons</h3>
-        <p>Questions can use different units and estimate types, so the application keeps those measures separate. The available comparison options also adjust based on the selections made. Missing numeric values are excluded from calculations, not treated as zero.</p>
+        <p>Questions can use different units and estimate types, so I kept those measures separate. I also made the available comparison options adjust based on the selections users make. Missing numeric values are not included in the calculations because missing does not mean zero.</p>
       </div>
     </div>
   </section>
@@ -390,65 +386,57 @@ footer {
     <h2>How it works</h2>
 
     <p class="intro">
-      Users select a CDC question, estimate type, year range, comparison, locations,
-      and population groups in Streamlit. The unit is set automatically from the
-      question, and available filter options adjust to the selections. When users
-      generate results, Streamlit sends those filters to the existing API. The API
-      retrieves the matching CDC records, checks data quality and coverage, and
-      calculates the annual estimates. Gemini uses that evidence to create a short
-      explanation. Scikit-learn linear regression separately analyzes the selected
-      annual estimates. Together, these results help users compare populations,
-      understand patterns, and identify gaps that may need further investigation. The intended outcome is that a public-health user can decide which observed difference or data gap deserves a closer look, rather than only generating a filtered chart.
+      Users select a CDC question, estimate type, year range, comparison, locations, and population groups in Streamlit. The unit is set automatically based on the question, and the available filter options change based on the selections. When users generate the results, Streamlit sends the filters to the API. The API finds the matching CDC records, checks the data quality and coverage, and calculates the annual estimates. Gemini uses the results to create a short explanation. I also used scikit-learn linear regression to look at the selected annual estimates over time. I wanted the application to do more than show a filtered graph. I wanted users to be able to understand the results and decide which differences or missing data they may want to look into further.
     </p>
 
     <div class="workflow" aria-label="Application workflow">
       <div class="step">
         <b>1 · User Input</b>
-        <span>Users select the CDC question, estimate type, year range, comparison, locations, and demographic groups using Streamlit controls.</span>
+        <span>Users select the CDC question, estimate type, year range, comparison, locations, and population groups using the Streamlit filters.</span>
       </div>
 
       <div class="step">
         <b>2 · Streamlit Interface</b>
-        <span>The unit is set automatically from the question. The available comparison, location, population filter, and group options adjust to the user's selections.</span>
+        <span>The unit is set automatically based on the question. The available comparison, location, and population options change based on what the user has already selected.</span>
       </div>
 
       <div class="step">
         <b>3 · AI Agent & Data Retrieval</b>
-        <span>The API runs three steps in sequence: retrieve matching CDC records, check data quality and year coverage, and calculate annual summaries. Missing values are not treated as zero.</span>
+        <span>The API uses three steps to retrieve matching CDC records, check data quality and year coverage, and calculate the annual summaries. Missing values are not treated as zero.</span>
       </div>
 
       <div class="step">
         <b>4 · LLM Summary</b>
-        <span>Gemini receives the selected filters and structured CDC results and writes a concise, evidence-based explanation. If Gemini is unavailable, the API returns a CDC-based fallback explanation.</span>
+        <span>Gemini uses the selected filters and CDC results to write an explanation. If Gemini is unavailable, the API uses a fallback explanation based on the CDC data.</span>
       </div>
 
       <div class="step">
         <b>5 · ML Analysis</b>
-        <span>Scikit-learn LinearRegression uses Year as the input feature and the annual estimate as the target value. It fits each comparison group with at least two observed years and displays the slope as the average change per year.</span>
+        <span>Scikit-learn LinearRegression uses the year and annual estimate to calculate the average change per year. It does this for each comparison group that has at least two observed years.</span>
       </div>
 
       <div class="step">
         <b>6 · Results & User Decisions</b>
-        <span>The interface shows a comparison bar graph, data point inspector, interpretation, Data Coverage, regression results, and recommended next steps. Users can decide which observed differences or data gaps warrant further investigation.</span>
+        <span>The application shows a bar graph, a way to look more closely at each data point, an explanation of the results, Data Coverage, Linear Regression, and suggestions for what to look at next. This helps users decide which differences or gaps may need more research.</span>
       </div>
     </div>
 
     <div class="grid">
       <div class="card">
         <h3>AI Agent and LLM</h3>
-        <p>The API carries out the retrieval, data-quality, and analysis steps before sending the structured evidence to Gemini. Gemini creates a 4–6 sentence explanation using the selected CDC results, without inventing values or making causal claims. If the model is unavailable, the API uses a CDC-based fallback. The optional 20-question check evaluates this returned explanation.</p>
-        <p>The visible "What Does This Mean?" section in Streamlit is calculated from the returned data using Python; it is separate from the Gemini explanation.</p>
+        <p>The API retrieves the CDC data, checks the data quality and coverage, and analyzes the results before sending them to Gemini. Gemini uses the selected CDC results to write a short explanation. If Gemini is unavailable, the API uses a fallback explanation based on the CDC data. I also added an optional 20-question check to see how well the explanation answers questions about the selected data.</p>
+        <p>The "What Does This Mean?" section is separate from the Gemini summary. It uses Python to look at the returned data and explain the results.</p>
       </div>
 
       <div class="card">
         <h3>Linear Regression</h3>
-        <p>The application groups the returned annual estimates by comparison series and fits a separate scikit-learn LinearRegression model for each group with at least two observed years. Year is the input feature and the annual estimate is the target value. Missing numeric values are excluded.</p>
-        <p>The slope is shown as days per year or percentage points per year, with an indicator for increasing, decreasing, or nearly unchanged. It describes the selected historical data, not a prediction or cause.</p>
+        <p>The application groups the annual estimates by comparison group and uses scikit-learn LinearRegression for each group with at least two observed years. It uses the year and estimate to calculate the trend. Missing numeric values are not included.</p>
+        <p>The slope shows the average change per year in days or percentage points. The application also shows whether the trend is increasing, decreasing, or nearly unchanged. This describes the historical data and does not predict what will happen next or explain why the change happened.</p>
       </div>
 
       <div class="card">
         <h3>Guardrails</h3>
-        <p>Missing values are not treated as zero. The application identifies missing years, locations or demographic groups without matching records, and records with or without numeric values. If no matching records or numeric estimates are available, it explains that there is not enough data. If the API request fails, it displays an error rather than unsupported results. Old results are cleared when the filters change.</p>
+        <p>I made sure missing values are not treated as zero. The application shows missing years, locations or population groups without matching records, and records that do not have numeric values. If there is not enough data, it tells the user instead of showing results that are not supported. If the API request fails, the application displays an error. It also clears the old results when the filters change.</p>
       </div>
     </div>
   </section>
@@ -458,24 +446,21 @@ footer {
 
     <div class="callout">
       <strong>Example interaction:</strong>
-      Select "Average mentally unhealthy days among adults." The unit is set
-      automatically to Number. Choose Crude Mean, set the year range to 2019–2023,
-      and compare by Location. Select North Carolina and United States, then choose
-      Overall for the population filter and Overall for the population group. Click
-      Generate graph and Summary. The bar graph compares the annual estimates:
-      in 2023, North Carolina is 3.0 days and the United States is 3.3 days.
-      The selected Number/Crude Mean data has no 2022 estimate for either location.
-      Select a bar under "Explore a data point" to see its estimate, compare it with
-      the previous observed year and the other location, then review "What Does This
-      Mean?", Data Coverage, Linear Regression, and "Where Should You Look Next?"
+      I selected "Average mentally unhealthy days among adults." The unit was set
+      automatically to Number. I chose Crude Mean, set the year range to 2019–2023,
+      and compared by Location. I selected North Carolina and United States, then
+      chose Overall for the population filter and population group. After clicking
+      Generate graph and Summary, the bar graph showed the annual estimates. In
+      2023, North Carolina was 3.0 days and the United States was 3.3 days. There
+      was no 2022 estimate for either location with these selections. I could then
+      select a bar under "Explore a data point" to compare the estimate with the
+      previous observed year and the other location. The application also shows
+      "What Does This Mean?", Data Coverage, Linear Regression, and "Where Should
+      You Look Next?".
     </div>
 
     <p>
-      The results include a bar graph, an interactive data point inspector, a written
-      interpretation of the selected estimates, location and record coverage,
-      regression slopes, and follow-up suggestions based on the observed differences
-      or gaps. Users can also optionally check the returned AI explanation against
-      the 20 evaluation questions.
+      The results include a bar graph, a way to look more closely at individual data points, an explanation of the selected estimates, Data Coverage, Linear Regression, and suggestions based on the results. Users can also check the AI explanation against the 20 evaluation questions.
     </p>
 
     <p>
@@ -496,14 +481,14 @@ footer {
       </iframe>
     </div>
 
-    <p class="small">If you would like, use the link above to open it in a separate tab.</p>
+    <p class="small">You can also use the link above to open the application in a separate tab.</p>
   </section>
   <section id="benchmark">
   <p class="kicker section-kicker">05 · Benchmark</p>
   <h2>Benchmarking the summary</h2>
 
   <p class="intro">
-    I used 20 evaluation questions to test how accurately the AI Agent summary explains the selected CDC filtering the usered did. <p><b><small> This shown in the interactive application.</small></b></p>
+    I used 20 evaluation questions to see how accurately the AI Agent summary explains the selected CDC data. The results are also shown in the interactive application.
   </p>
 <div class="stats">
     <div class="scorecard">
@@ -530,17 +515,15 @@ footer {
   </div>
   <h3>Testing benchmarks</h3>
   <p>
-    I compared the AI-generated summary against each of the 20 questions.
-    Each answer was marked pass or fail based on whether it correctly
-    explained the data. In the interactive application, the user can see x/20 questions that passed.
+    I compared the AI-generated summary with each of the 20 questions. I marked each answer as a pass or fail based on whether it correctly explained the data. The application shows how many questions passed out of 20.
   </p>
     
   <h3>Improvements or next steps</h3>
   <ul>
-    <li>Review the failed checks across the 20 scenarios to identify which facts or comparisons the AI Agent summary missed, then refine the workflow and rerun the same cases.</li>
-    <li>Add more difficult cases involving locations or population groups without matching records and records without numeric values, then compare the AI Agent and filters-only baseline using the same scoring criteria.</li>
+    <li>Look at the questions the AI Agent got wrong and figure out what information it missed. Then make changes to the workflow and test it again.</li>
+    <li>Add more difficult questions for locations or population groups without matching records, and for records without numeric values. Then compare the AI Agent with the filters-only baseline using the same questions.</li>
   </ul>
-    <p><b>What I learned:</b> The benchmarking showed me that while the summaries look like they match and explain what it should, benchmarking proved something at time could still be missing. The summary should not be taken without proof reading it.</p>
+    <p><b>What I learned:</b> The benchmark showed me that a summary can look correct but still leave out information. Testing it against the questions helped me find things I might not have noticed just by reading the summary. This showed me why it is important to check the summary against the data instead of assuming it is correct.</p>
 
 </section>
 
@@ -569,10 +552,10 @@ footer {
     <h2>Keep in mind</h2>
 
     <ul>
-      <li>Data availability varies by question, location, year, and population.</li>
-      <li>These are population-level estimates, not information about an individual's mental health.</li>
-      <li>Linear regression describes historical data; it does not establish causation.</li>
-      <li>AI summaries can miss details or misstate results, so users should review the data alongside the explanation.</li>
+      <li>Data is not available for every question, location, year, or population group.</li>
+      <li>The data shows population-level estimates. It does not describe an individual's mental health.</li>
+      <li>Linear regression shows historical trends. It does not explain why a change happened.</li>
+      <li>The AI summary can leave out details or get information wrong, so users should check the results against the data.</li>
     </ul>
 
     <h3>Design Decisions I made</h3>
@@ -580,19 +563,19 @@ footer {
     <div class="grid">
       <div class="card">
         <h3>Design decision 1: Dependent filtering</h3>
-        <p>I made the available filter options adjust based on the selections users have already made. This helps users choose compatible questions, estimate types, locations, and population groups instead of sorting through options that do not apply to their selected data.</p>
+        <p>I made the filter options change based on what the user has already selected. I did this so users only see questions, estimate types, locations, and population groups that match their selections. This helps prevent users from choosing filters that do not work together.</p>
       </div>
 
       <div class="card">
         <h3>Design decision 2: Showing missing data</h3>
-        <p>I used the bar graph and Data Coverage section to make the available estimates and missing information visible. Missing values are not treated as zero, so users can see where information is unavailable rather than having gaps change the comparison.</p>
+        <p>I chose to use a bar graph and a Data Coverage section to show where data is available and where it is missing. I did this because missing values should not be treated as zero. Showing the missing information helps users understand the limits of the comparison.</p>
       </div>
     </div>
 
     <div class="callout">
       <h3>Feedback from December 2 and changes made</h3>
-      <p><strong>Feedback:</strong> The end goal was not clear, the interface felt too much like filtering, and the summary was confusing and did not clearly explain what the selected data meant. The feedback also called for a more engaging experience and a clearer direction for what users should look at next.</p>
-      <p><strong>Changes in the December 3 version:</strong> I added the introductory explanation, four question cards, and numbered stages so users can see what they are trying to explore and what to do with the results. I separated "What Does This Mean?" from Data Coverage, added the data-point inspector to compare an estimate with the previous observed year and another selected group, expanded coverage details to include record counts and missing numeric values, clarified the Linear Regression display, and added "Where Should You Look Next?" with follow-up suggestions based on the selected data.</p>
+      <p><strong>Feedback:</strong> I was told that the end goal was not clear and that the application felt too much like filtering. The summary was also confusing and did not explain what the data meant or what users should look at next.</p>
+      <p><strong>Changes I made:</strong> I added an explanation at the beginning, question cards, and numbered steps to help users understand what they can do in the application. I also separated "What Does This Mean?" from Data Coverage, added a way to look more closely at a data point, and made the Linear Regression results easier to understand. I added "Where Should You Look Next?" to give users ideas of what they can look into based on the results.</p>
     </div>
   </section>
 
