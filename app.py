@@ -727,8 +727,8 @@ if "mindgap_result" in st.session_state:
     )
 
     st.caption(
-        "Historical patterns only — these results do not predict future outcomes "
-        "or explain why changes occurred."
+        "These results describe historical patterns, not predictions of future "
+        "outcomes or explanations for why changes occurred."
     )
 
     if d.empty:
@@ -745,33 +745,31 @@ if "mindgap_result" in st.session_state:
                 ).coef_[0]
 
         if slopes:
+            slope_columns = st.columns(2)
+
             slope_unit = (
                 "days per year"
                 if result_unit == "Number"
                 else "percentage points per year"
             )
 
-            slope_columns = st.columns(2)
-
             for i, (name, slope) in enumerate(slopes.items()):
-                if slope > 0.005:
-                    direction = "↑ Increasing"
-                    color = "#16a34a"
-                elif slope < -0.005:
-                    direction = "↓ Decreasing"
-                    color = "#dc2626"
-                else:
-                    direction = "→ Nearly unchanged"
-                    color = "#64748b"
-
                 with slope_columns[i % 2]:
                     with st.container(border=True):
                         st.markdown(f"**{name}**")
-                        st.markdown(f"## {slope:+.2f}")
-                        st.caption(slope_unit)
-                        st.markdown(
-                            f"<span style='color:{color}; font-weight:600;'>{direction}</span>",
-                            unsafe_allow_html=True
+
+                        if slope > 0.005:
+                            direction = "↑ Increasing"
+                        elif slope < -0.005:
+                            direction = "↓ Decreasing"
+                        else:
+                            direction = "→ Nearly unchanged"
+
+                        st.metric(
+                            label="Historical direction",
+                            value=direction,
+                            delta=f"{slope:+.2f} {slope_unit}",
+                            delta_color="normal"
                         )
 
         else:
